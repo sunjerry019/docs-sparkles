@@ -114,3 +114,35 @@ Before the first AMO upload:
 - [ ] **Name:** check AMO's naming rules before using "Google Docs" in the add-on name (e.g. "Docs Sparkles" vs "Sparkles for Google Docs"). Don't use Google's logo; say it's unofficial.
 - [ ] **Listing:** description, screenshots or GIF, and a privacy line saying it never reads or stores the text you type and collects no data.
 - [ ] Source is plain unminified JS with no build step, so no separate source upload is needed for review.
+
+## Roadmap after the first release
+Decided 2026-12-14. Order: finish steps 5–7 for Google Docs and publish, then Overleaf, then (optionally) Monaco, then desktop VS Code as a separate project.
+
+### Overleaf (next site)
+- **Reuse:** everything except the adapter. Engine, effects, celebrations, streak and settings carry over unchanged.
+- **New `src/adapters/overleaf.js`** (~100–150 lines).
+  - Overleaf's editor is CodeMirror 6: a normal `contenteditable` (`.cm-content`) in the top document, with no hidden iframe.
+  - The caret is drawn as a DOM element (expected `.cm-cursor-primary`).
+  - Collaborators' cursors should be separate decorations.
+  - All of this is from memory: **verify with a spike first**, as for Docs.
+- **Refactor when adding it, not before:** move the "caret dropped a line" logic from `gdocs.js` into a shared `src/adapters/line-detector.js`. Each adapter then only supplies key capture, `readCaret()` and the scroll container.
+- **Manifest / `content.js`:** add a content-script match for `https://www.overleaf.com/project/*`; `content.js` picks the adapter by host.
+- **Custom domains** (self-hosted Overleaf / ShareLaTeX, e.g. `https://sharelatex.tum.de/`):
+  - A "Sites" section in the settings page where the user adds a domain.
+  - On add: `permissions.request({ origins: [...] })` (declared under `optional_host_permissions`), then `scripting.registerContentScripts(...)` with `persistAcrossSessions: true`, so the scripts are injected on that domain.
+  - Each saved site entry records **which editor/adapter** it uses (e.g. `{ origin, adapter: "overleaf" }`), because `content.js` can't infer the adapter from an unknown host.
+  - Removing a domain unregisters the scripts and calls `permissions.remove`.
+  - Self-hosted instances may run an **older Overleaf version** (possibly not CodeMirror 6). The spike must also be run on `sharelatex.tum.de` itself, behind the user's login.
+  - Needs the `scripting` permission. Verify in both Firefox and Chrome.
+- **LaTeX-specific celebrations to decide:**
+  - Enter alone may celebrate too often, since LaTeX has many short lines and Overleaf wraps long lines by default.
+  - Candidates: closing an `\end{…}`, finishing a `\section{…}`, and especially a **successful compile**.
+  - The adapter can only see keys and the DOM, so these must come from the rendered editor or the compile UI state, never by storing text.
+
+### Monaco: vscode.dev / github.dev (optional)
+Those run VS Code's editor (Monaco) in the browser. Keys go to a hidden `textarea.inputarea`; the caret is `.monaco-editor .cursor`. A Monaco adapter costs about the same as Overleaf and also covers other Monaco-based sites.
+
+### Desktop VS Code (separate project, later)
+- Browser extensions don't run in desktop VS Code, and its API doesn't let an extension draw over the editor.
+- The only overlay route is text decorations at a document position, refreshed on a timer with animated images as backgrounds. "Power Mode" works this way; it's possible but hacky.
+- **Reuse:** concepts and config (variants, weights, streak), the random helpers, and possibly the engine as an offline renderer of animated sprites for the decorations to pick from.
