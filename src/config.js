@@ -3,8 +3,20 @@
   if (globalThis.SPK) return; // already injected (e.g. extension reloaded)
 
   const config = {
+    // Defaults only. Users change these through the settings page; src/settings.js
+    // maps their saved choices onto this object at runtime.
+
+    enabled: true,
     // Logs line-detection decisions to the console (never the text you type).
-    debug: true,
+    debug: false,
+    // Multiplies every particle count and sparkle.maxAlive. 1 = the tuned density.
+    intensity: 1,
+    // Which line endings celebrate.
+    celebrateOn: { enter: true, wrap: true },
+    // Popup words ("yay!") in celebrations. Off also disables the wordPop variant.
+    showWords: true,
+    // Palette name to always use, or null to rotate.
+    paletteLock: null,
 
     maxParticles: 400,
     // Multiplier applied to particle counts when the OS asks for reduced motion.
@@ -87,6 +99,7 @@
     // Typing streak ("heat", 0..1): fast, sustained typing makes sparkles bigger and brighter
     // (not more numerous, by default). Held-down keys don't count.
     streak: {
+      enabled: true,
       fastMs: 180, // a char within this long of the previous one (~65+ wpm) adds gainFast
       gainFast: 0.02, // ~50 fast chars to full heat
       slowMs: 350, // within this long (~35+ wpm) adds gainSlow

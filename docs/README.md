@@ -1,6 +1,6 @@
 # Sparkles: developer docs
 
-A Firefox (and, untested, Chrome) extension for Google Docs. Typing makes sparkles rise from the cursor; finishing a line plays a silent "bing, yay!" celebration. There is no build step: the files in `src/` are loaded as-is.
+A Firefox extension for Google Docs (Chrome-compatible, but not yet tried on real Google Docs in Chrome). Typing makes sparkles rise from the cursor; finishing a line plays a silent "bing, yay!" celebration. There is no build step: the files in `src/` are loaded as-is.
 
 | Doc | Read it when you want to… |
 |---|---|
@@ -21,7 +21,7 @@ Google Docs page (top frame)
 │  adapters/gdocs.js   classify key → read caret before/after → decide "line done?"
 │        │ onType(kind, caret)         onLineDone(how, caretBefore)
 │        ▼
-│  content.js          routes events to effects
+│  content.js          waits for settings, routes events to effects
 │        ▼
 │  engine/effects.js   decides WHAT to spawn (sparkle, crumble, celebrate)
 │        ▼
@@ -38,12 +38,17 @@ All files share one global object, `globalThis.SPK`. They are loaded in the orde
 
 | File | Responsibility | Exposes |
 |---|---|---|
-| `src/config.js` | Every tunable value, plus `SPK.log` (prints only when `debug` is on) | `SPK.config`, `SPK.log` |
+| `src/config.js` | Every tunable value (the defaults), plus `SPK.log` (prints only when `debug` is on) | `SPK.config`, `SPK.log` |
+| `src/settings.js` | User settings: load, save (overrides only), validate, and apply onto `SPK.config` | `SPK.settings` |
 | `src/engine/random.js` | Random helpers | `SPK.random` = `rand`, `randInt`, `pick`, `chance`, `jitter`, `weightedPick`, `pickFresh` |
 | `src/engine/particles.js` | Overlay canvas, particle pool, physics, drawing of each particle `type` | `SPK.Engine` |
 | `src/engine/effects.js` | Effect recipes: `sparkle`, `crumble`, celebration `VARIANTS`; typing streak; palette rotation | `SPK.Effects`, `SPK.celebrationVariants` |
 | `src/adapters/gdocs.js` | Everything Google Docs-specific: key capture, caret reading, line detection | `SPK.attachGDocs(handlers)` |
-| `src/content.js` | Wires adapter → effects. Top frame only, runs once | — |
+| `src/content.js` | Waits for settings, then wires adapter → effects. Top frame only, runs once | — |
+| `options/` | Settings page (`options.html`), shared form binding (`settings-ui.js`) and styles | `SPK.bindSettings` |
+| `popup/` | Toolbar popup: on/off and amount | — |
+| `playground/` | Dev-only preview page; not packaged | — |
+| `tests/` | `smoke.js` (Node) and `e2e.js` (headless Chromium) | — |
 
 ## Where do I change…?
 
@@ -59,7 +64,8 @@ All files share one global object, `globalThis.SPK`. They are loaded in the orde
 | How often colours change | `config.palette`, `celebrate.paletteChangeChance` |
 | When a line counts as "done" | `config.lineDone`, logic in `adapters/gdocs.js` → `onKeydown` |
 | Turn off the Backspace effect | `config.deleteSparkles = false` |
-| Silence console logging | `config.debug = false` |
+| Console logging | Settings → Advanced → Debug logging; default `config.debug` |
+| Add a user-facing setting | `src/settings.js` + `options/options.html`; see [development.md](development.md#user-settings) |
 | A new particle shape | `engine/particles.js` → `draw()`; see [development.md](development.md#add-a-particle-shape) |
 | A new celebration variant | `engine/effects.js` → `VARIANTS`; see [development.md](development.md#add-a-celebration-variant) |
 | Fix it after Google changes Docs | [google-docs.md](google-docs.md#when-it-breaks) |

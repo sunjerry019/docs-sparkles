@@ -1,23 +1,43 @@
 // Wires the Google Docs adapter to the effects. Loaded last.
-(() => {
+// Waits for the user's settings before drawing anything, so "off" really means off.
+(async () => {
   if (window !== window.top) return;
   const SPK = globalThis.SPK;
   if (SPK.started) return;
   SPK.started = true;
+  const C = SPK.config;
 
-  const engine = new SPK.Engine(SPK.config.maxParticles);
-  const fx = new SPK.Effects(engine);
+  SPK.settings.apply(await SPK.settings.load());
+
+  // The overlay canvas is only created once there is something to draw.
+  let engine = null;
+  let fx = null;
+  const effects = () => {
+    if (!fx) {
+      engine = new SPK.Engine(C.maxParticles);
+      fx = new SPK.Effects(engine);
+    }
+    return fx;
+  };
+
+  SPK.settings.onChange((s) => {
+    SPK.settings.apply(s);
+    if (!C.enabled && engine) engine.clear();
+    SPK.log("settings updated", s);
+  });
 
   SPK.attachGDocs({
     onType(kind, caret, info) {
-      if (kind === "char") fx.sparkle(caret, info);
-      else if (kind === "delete" && SPK.config.deleteSparkles) fx.crumble(caret);
+      if (!C.enabled) return;
+      if (kind === "char") effects().sparkle(caret, info);
+      else if (kind === "delete" && C.deleteSparkles) effects().crumble(caret);
     },
     onLineDone(how, caret) {
+      if (!C.enabled || !C.celebrateOn[how === "enter" ? "enter" : "wrap"]) return;
       // Celebrate where the finished line ended, not where the new one starts.
-      fx.celebrate(caret.x, caret.y + caret.h / 2, how === "enter" ? "big" : "small");
+      effects().celebrate(caret.x, caret.y + caret.h / 2, how === "enter" ? "big" : "small");
     },
   });
 
-  SPK.log("ready");
+  SPK.log("ready", C.enabled ? "(on)" : "(off)");
 })();

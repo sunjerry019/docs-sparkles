@@ -1,6 +1,8 @@
 # Tuning
 
-Everything here lives in [`src/config.js`](../src/config.js). After editing it, reload the extension and refresh the Docs tab (see [development.md](development.md#reload-after-a-change)).
+Everything here lives in [`src/config.js`](../src/config.js). To see a change, refresh the [playground](development.md#playground-preview-effects-without-google-docs), or reload the extension and refresh the Docs tab (see [development.md](development.md#reload-after-a-change)).
+
+`config.js` holds the **defaults**. A few keys are also user settings (marked ⚙ below): at runtime `src/settings.js` overwrites them with the user's saved choices from the settings page. See [development.md](development.md#user-settings).
 
 Units: distances in CSS px, speeds in px/s, accelerations in px/s², times in ms, angles in radians. A `chance` is a probability from 0 to 1. In arrays, a duplicated entry counts as extra weight.
 
@@ -8,10 +10,15 @@ Units: distances in CSS px, speeds in px/s, accelerations in px/s², times in ms
 
 | Key | Default | Effect |
 |---|---|---|
-| `debug` | `true` | Logs attach status and every Enter/wrap decision to the console (`[sparkles]` prefix). Set to `false` for everyday use. |
+| `enabled` ⚙ | `true` | Master switch. |
+| `debug` ⚙ | `false` | Logs attach status and every Enter/wrap decision to the console (`[sparkles]` prefix). Users turn it on under Settings → Advanced. |
+| `intensity` ⚙ | `1` | Multiplies every particle count and `sparkle.maxAlive`. `1` is the tuned density; the settings slider goes from 0.25 to 2. |
+| `celebrateOn` ⚙ | `{ enter: true, wrap: true }` | Which line endings celebrate. |
+| `showWords` ⚙ | `true` | Popup words. `false` also removes the `wordPop` variant and the jackpot's word. |
+| `paletteLock` ⚙ | `null` | A palette name to always use, or `null` to rotate. |
 | `maxParticles` | `400` | Hard cap on all particles alive at once. Once reached, new particles are dropped. |
 | `reducedMotionScale` | `0.3` | Multiplies particle counts when the OS "reduce motion" setting is on. The celebration flash is also skipped. |
-| `deleteSparkles` | `true` | Backspace/Delete drops a few grey bits from the bottom of the cursor. |
+| `deleteSparkles` ⚙ | `true` | Backspace/Delete drops a few grey bits from the bottom of the cursor. |
 
 ## Typing sparkles
 
@@ -19,7 +26,7 @@ Units: distances in CSS px, speeds in px/s, accelerations in px/s², times in ms
 
 | Key | Default | Effect |
 |---|---|---|
-| `emitFrom` | `"above"` | `"above"`: start above the cursor and float up. `"below"`: start below it and fall. Either way the line you're typing stays clear. |
+| `emitFrom` ⚙ | `"above"` | `"above"`: start above the cursor and float up. `"below"`: start below it and fall. Either way the line you're typing stays clear. |
 | `gapPx` | `3` | Distance between the cursor's top (or bottom) and where sparkles start. |
 | `counts` | 50% 1–2, 35% 2–3, 15% 4–6 | Puff sizes. Each keystroke picks one entry by `weight`, then a count from `min` to `max`. **The main density knob.** |
 | `maxAlive` | `18` | Most typing sparkles on screen at once. Fast typing thins out instead of piling up. **The second density knob.** |
@@ -65,7 +72,7 @@ Each celebration picks one variant by weight from `variants.big` or `variants.sm
 | `fireworks` | 1–3 rockets fly up and burst, each in one colour | 15 | 0 |
 | `jackpot` | Rainbow shockwave rings, a rainbow glow around the window edges, a rainbow burst, confetti and a big word | `jackpotChance` | never |
 
-`jackpotChance` (`0.02`, about 1 in 50) is checked first on every Enter celebration. Its words come from `jackpotWords`. A jackpot always switches the palette.
+`jackpotChance` (`0.02`, about 1 in 50) is checked first on every Enter celebration. ⚙ The "Rare jackpot" setting switches it between this value and 0. Its words come from `jackpotWords`. A jackpot always switches the palette.
 
 **Preview a variant:** set `debugForceVariant` to its name (e.g. `"jackpot"`). Every celebration then plays that one. Set it back to `null` afterwards.
 
@@ -90,6 +97,7 @@ Measured with `node tests/smoke.js` after 100 characters: 30 wpm → 0.02, 50 wp
 
 | Key | Default | Effect |
 |---|---|---|
+| `enabled` ⚙ | `true` | Turns the streak on or off. |
 | `fastMs` / `gainFast` | `180` / `0.02` | A character typed within 180 ms of the previous one (about 65+ wpm) adds 0.02 (about 50 fast characters to full heat). |
 | `slowMs` / `gainSlow` | `350` / `0.004` | Within 350 ms (about 35+ wpm) adds a little. Slower adds nothing. |
 | `graceMs` | `600` | Pauses shorter than this don't cool the streak. |
@@ -102,7 +110,7 @@ Measured with `node tests/smoke.js` after 100 characters: 30 wpm → 0.02, 50 wp
 
 `repeatSparkleChance` (`0.4`, top level of the config): when a key is held down, only this fraction of its repeats sparkle.
 
-To turn the streak off, set `gainFast` and `gainSlow` to `0`.
+To turn the streak off, set `streak.enabled` to `false` (or untick it in the settings).
 
 ## Palette rotation
 

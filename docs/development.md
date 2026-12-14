@@ -16,7 +16,7 @@ Click **Reload** for Sparkles in `about:debugging`, **then refresh the Docs tab*
 ### Install permanently (Developer Edition)
 
 1. In `about:config`, set `xpinstall.signatures.required` to `false`.
-2. Package it: `npx web-ext build --ignore-files ".agent/**" "docs/**" "logs/**" "tests/**" "playground/**"`. This writes a zip to `web-ext-artifacts/`, which is gitignored.
+2. Package it: `npm run build` (after `npm install`). This writes a zip to `web-ext-artifacts/`, which is gitignored, leaving out the dev-only folders.
 3. Go to `about:addons` → gear icon → **Install Add-on From File…** → pick the zip. You may need to rename it to `.xpi`.
 
 ### Live reload alternative
@@ -35,23 +35,60 @@ Open `playground/index.html` directly in any browser (double-click it, or `open 
 
 Changes made in the panel are not saved; they last until refresh. To keep them, edit `src/config.js`. The playground is dev-only and is excluded from the packaged add-on.
 
-## Chrome (untested)
+## User settings
 
-`chrome://extensions` → Developer mode → **Load unpacked** → this folder. Chrome ignores `browser_specific_settings` with a harmless warning. The code uses only DOM APIs, so it should work as-is. If a settings page is added later that uses `browser.storage`, use `globalThis.browser ?? globalThis.chrome`.
-
-## Lint
+The settings page (`options/`) and the toolbar popup (`popup/`) let users change a small set of choices. How it fits together:
 
 ```
-npx web-ext lint --source-dir . --ignore-files ".agent/**" "docs/**" "logs/**"
-for f in src/*.js src/*/*.js; do node --check "$f"; done
-node tests/smoke.js
+options/options.html, popup/popup.html
+   └─ options/settings-ui.js   binds every control with data-setting="<key>"
+         └─ SPK.settings.save()  →  browser.storage.sync, key "settings"
+                                       │  storage.onChanged (every open tab)
+src/content.js  ← SPK.settings.load() / onChange()
+   └─ SPK.settings.apply(s)    copies the choices onto SPK.config, in place
 ```
 
-Expect 0 errors and 0 warnings. `strict_min_version` is `142.0` because Mozilla's linter requires `data_collection_permissions` (set to `"none"`), which needs Firefox 142.
+- `src/settings.js` holds `DEFAULTS` (the user-facing choices), `normalize()` (validates anything read from storage), and `apply()` (maps choices onto config keys).
+- **Only choices that differ from `DEFAULTS` are stored.** If you retune a default later, it reaches every user who never touched that setting.
+- `content.js` waits for the first `load()` before drawing anything, so "off" really means off. The overlay canvas is created on first use.
+- Changes apply live in open Docs tabs via `storage.onChanged`. Switching off clears any particles on screen.
+- Without an extension storage API (playground, `tests/smoke.js`) settings stay at the defaults and nothing is saved.
+- The settings page's **Preview** uses the real engine with the current settings.
+
+**Add a setting:**
+
+1. Add the key and default to `DEFAULTS` in `src/settings.js`, and any validation to `normalize()`.
+2. Map it onto config in `apply()`, adding the config key to `src/config.js` if needed.
+3. Add a control with `data-setting="<key>"` to `options/options.html` (and `popup/popup.html` if it belongs there). Checkboxes, radios, ranges and selects are handled automatically.
+4. Run `npm test` and `npm run test:e2e`.
+
+## Chrome
+
+`chrome://extensions` → Developer mode → **Load unpacked** → this folder. Chrome ignores `browser_specific_settings` with a harmless warning. The extension APIs are reached via `globalThis.browser ?? globalThis.chrome`.
+
+`npm run test:e2e` exercises the unpacked extension in headless Chromium against a **fake** Docs page. It has **not** been tried on real Google Docs in Chrome.
+
+## Tests and lint
+
+```
+npm install                 # once: web-ext and Playwright (dev tooling only)
+npm test                    # tests/smoke.js: engine + effects + settings, in Node
+npm run test:e2e            # tests/e2e.js: the real extension in headless Chromium
+npm run lint                # Mozilla's add-on linter
+```
+
+`test:e2e` needs a Chromium: run `npx playwright install chromium` once, or point `SPARKLES_CHROME` at any Chrome or Chromium binary. It checks:
+
+- the settings page and popup render and save
+- only overrides are stored, and settings survive a reload and a reset
+- on a fake Docs page served by request routing (no Google login needed), the content scripts attach, typing creates the overlay, and Enter celebrates
+- switching off in the popup stops a Docs tab live
+
+Lint should show 0 errors and 0 warnings. `strict_min_version` is `142.0` because Mozilla's linter requires `data_collection_permissions` (set to `"none"`), which needs Firefox 142.
 
 ## Debugging
 
-- `config.debug = true` logs attach status and every line-done decision; see [google-docs.md](google-docs.md#reading-the-debug-log).
+- Turn on **Settings → Advanced → Debug logging** (or `config.debug = true`). It logs attach status, every line-done decision, the celebration variant played, palette changes and streak steps; see [google-docs.md](google-docs.md#reading-the-debug-log).
 - To save logs: right-click in the console → **Save all messages to file**. Put them in `logs/` (gitignored, because exports contain part of the doc URL).
 - The overlay is a `<canvas data-sparkles="overlay">` at the end of `<html>`. It has `pointer-events: none`, so it never steals clicks or focus.
 
@@ -113,19 +150,16 @@ Use `delay` to stage things over time; `fireworks` is an example.
 
 ### Smoke test
 
-```
-node tests/smoke.js
-```
+`npm test` (= `node tests/smoke.js`, no install needed) loads config, settings, engine and effects into Node with a fake canvas, normally and with reduced motion. It checks:
 
-This loads the engine and effects into Node with a fake canvas, then:
+- the typing streak at 30, 50 and 90 wpm, and that held keys don't build it
+- the typing-sparkle cap
+- every celebration variant at both sizes, with no NaN or invalid values reaching the canvas
+- that the animation loop stops once particles die
+- that no variant repeats back-to-back
+- that settings take effect: intensity, words, jackpot and streak off, palette lock, and validation of bad stored values
 
-- types 80 fast characters
-- plays every celebration variant at both sizes
-- checks for NaN or invalid values reaching the canvas
-- checks that the animation loop stops once particles die
-- checks that no variant repeats back-to-back
-
-It catches runtime errors, not visual quality: judge that in a real Doc.
+It catches runtime errors, not visual quality: judge that in the playground or a real Doc.
 
 ### Support another site
 

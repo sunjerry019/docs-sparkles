@@ -113,15 +113,25 @@
       return this.reducedMotion.matches;
     }
 
-    // Random count in [min, max], times boost, times the reduced-motion scale. At least 1.
+    // Random count in [min, max], times boost, intensity and the reduced-motion scale. At least 1.
     count(min, max, boost = 1) {
-      return Math.max(1, Math.round(randInt(min, max) * boost * (this.reduced ? C.reducedMotionScale : 1)));
+      const scale = C.intensity * (this.reduced ? C.reducedMotionScale : 1);
+      return Math.max(1, Math.round(randInt(min, max) * boost * scale));
     }
 
     // --- Colour -------------------------------------------------------------
 
+    // Active palette: the locked one if the user picked one, otherwise the rotating one.
+    palette() {
+      if (C.paletteLock) {
+        const locked = C.palettes.find((p) => p.name === C.paletteLock);
+        if (locked) return locked;
+      }
+      return C.palettes[this.paletteIndex];
+    }
+
     color() {
-      const [h, s, l] = pick(C.palettes[this.paletteIndex].colors);
+      const [h, s, l] = pick(this.palette().colors);
       return `hsl(${jitter(h, C.hueJitter).toFixed(0)} ${s}% ${l}%)`;
     }
 
@@ -130,6 +140,7 @@
     }
 
     changePalette(reason) {
+      if (C.paletteLock) return;
       const indices = C.palettes.map((_, i) => i);
       this.paletteIndex = pickFresh(indices, this.paletteIndex);
       this.charsUntilPalette = this.paletteInterval();
@@ -144,6 +155,7 @@
     }
 
     currentHeat() {
+      if (!C.streak.enabled) return 0;
       return this.heat * this.decay(performance.now() - this.lastCharAt);
     }
 
@@ -152,6 +164,7 @@
       const now = performance.now();
       const idle = now - this.lastCharAt;
       this.lastCharAt = now;
+      if (!T.enabled) return (this.heat = 0);
       this.heat *= this.decay(idle);
       if (idle < T.fastMs) this.heat += T.gainFast;
       else if (idle < T.slowMs) this.heat += T.gainSlow;
@@ -180,7 +193,7 @@
       const centre = dir * (Math.PI / 2); // straight up or straight down
       const spread = chance(S.wideChance) ? S.spreadWide : S.spreadNarrow;
       const puff = weightedPick(S.counts);
-      const room = S.maxAlive + Math.round(T.maxAliveBoost * heat) - this.engine.countTag("sparkle");
+      const room = Math.round((S.maxAlive + T.maxAliveBoost * heat) * C.intensity) - this.engine.countTag("sparkle");
       const n = Math.min(room, this.count(puff.min, puff.max, 1 + heat * T.countBoost));
       const sizeMul = 1 + heat * T.sizeBoost;
       const speedMul = 1 + heat * T.speedBoost;
@@ -215,7 +228,7 @@
     crumble(caret) {
       const n = this.count(2, 4);
       for (let i = 0; i < n; i++) {
-        const [h] = pick(C.palettes[this.paletteIndex].colors);
+        const [h] = pick(this.palette().colors);
         this.engine.spawn({
           type: chance(0.5) ? "dot" : "diamond",
           x: caret.x + rand(-3, 3),
@@ -252,7 +265,7 @@
     }
 
     pickVariant(size) {
-      const all = Object.entries(C.celebrate.variants[size]).filter(([, w]) => w > 0);
+      const all = Object.entries(C.celebrate.variants[size]).filter(([n, w]) => w > 0 && (C.showWords || n !== "wordPop"));
       const fresh = all.filter(([n]) => n !== this.lastVariant);
       const items = (fresh.length ? fresh : all).map(([name, weight]) => ({ name, weight }));
       return items.length ? weightedPick(items).name : "starburst";
@@ -325,6 +338,7 @@
     }
 
     word(x, y, px, text = null, color = null) {
+      if (!C.showWords) return;
       if (!text) {
         text = pickFresh(C.words, this.lastWord);
         this.lastWord = text;

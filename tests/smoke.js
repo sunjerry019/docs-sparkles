@@ -46,7 +46,7 @@ function load({ reducedMotion }) {
   sandbox.window = sandbox;
   sandbox.globalThis = sandbox;
   vm.createContext(sandbox);
-  for (const f of ["src/config.js", "src/engine/random.js", "src/engine/particles.js", "src/engine/effects.js"]) {
+  for (const f of ["src/config.js", "src/settings.js", "src/engine/random.js", "src/engine/particles.js", "src/engine/effects.js"]) {
     vm.runInContext(fs.readFileSync(path.join(root, f), "utf8"), sandbox, { filename: f });
   }
   const SPK = sandbox.SPK;
@@ -121,6 +121,40 @@ for (const reducedMotion of [false, true]) {
   }
   check(repeats === 0, `${label} a variant repeated back-to-back ${repeats}×`);
   check(state.bad.length === 0, `${label} invalid canvas values: ${state.bad.slice(0, 3).join("; ")}`);
+}
+
+// Settings: validation and their effect on the engine.
+{
+  const { SPK, engine, fx, pump } = load({ reducedMotion: false });
+  const S = SPK.settings;
+  const C = SPK.config;
+  check(!S.available, "settings should report no storage outside the extension");
+
+  const junk = S.normalize({ intensity: 99, emitFrom: "sideways", palette: "nope", enabled: "yes", unknown: 1 });
+  check(junk.intensity === S.INTENSITY_MAX && junk.emitFrom === "above" && junk.palette === "rotate" && junk.enabled === true && !("unknown" in junk),
+    `normalize() did not sanitise input: ${JSON.stringify(junk)}`);
+
+  S.apply(S.normalize({ intensity: 0.25, words: false, jackpot: false, streak: false, palette: "neon" }));
+  let peak = 0;
+  for (let i = 0; i < 100; i++) {
+    fx.sparkle(caret);
+    pump(130);
+    peak = Math.max(peak, engine.countTag("sparkle"));
+  }
+  check(peak <= Math.round(C.sparkle.maxAlive * 0.25), `intensity 0.25: ${peak} sparkles alive`);
+  check(fx.currentHeat() === 0, "streak off but heat built up");
+  const picks = new Set();
+  let texts = 0;
+  for (let i = 0; i < 400; i++) {
+    fx.celebrate(400, 300, "big");
+    picks.add(fx.lastVariant);
+    texts += engine.live.filter((p) => p.type === "text").length;
+    engine.clear();
+  }
+  check(!picks.has("wordPop") && !picks.has("jackpot"), `words/jackpot off but picked: ${[...picks]}`);
+  check(texts === 0, `words off but ${texts} words were spawned`);
+  check(fx.palette().name === "neon", `palette lock ignored: ${fx.palette().name}`);
+  console.log(`[settings] intensity 0.25 peak ${peak}, variants seen: ${[...picks].join(", ")}`);
 }
 
 if (failures.length) {

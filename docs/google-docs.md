@@ -53,7 +53,7 @@ The celebration plays at the **before** position, i.e. where the finished line e
 
 ### Reading the debug log
 
-With `config.debug = true`, every Enter and every possible wrap prints a line like:
+With debug logging on (Settings → Advanced, or `config.debug = true`), every Enter and every possible wrap prints a line like:
 
 ```
 [sparkles] enter { dx: -129, dy: 22, h: 19, movedDown: true, emptyLine: false, repeat: false, celebrate: true }

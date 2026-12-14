@@ -84,7 +84,7 @@ All Google Docs-specific code lives in `adapters/gdocs.js`. Another site later =
 2. **Typing sparkles:** canvas overlay, particles, one sparkle effect at the cursor.
 3. **Line detection:** Enter + wrap detection + guards, one celebration variant.
 4. **Variety:** all celebration variants, palettes, typing streak, jackpot.
-5. **Polish:** reduced motion, options page, performance check on a long document.
+5. **Polish:** reduced motion, options page, performance check on a long document. *Done 2026-12-14: settings page + popup, debug off by default, synthetic perf check (60 fps at 4× CPU throttle). A long real Doc is still to be checked by the user.*
 6. **Packaging** (below).
 7. **README** Write a README to the root of the repo
 
@@ -107,9 +107,9 @@ Decision (2026-12-14): publish **listed on addons.mozilla.org (AMO)**, source on
 
 Before the first AMO upload:
 - [ ] **Permanent `gecko.id`.** `sparkles@local.dev` is a placeholder, and the ID should be treated as fixed after the first upload (e.g. `docs-sparkles@<something you own>`).
-- [ ] **Options page** (step 5): at least on/off and intensity, since users can't edit `config.js`.
+- [x] **Options page** (step 5): settings page + toolbar popup (on/off, amount, toggles, palette, preview, debug).
 - [ ] **Icons** (48 and 96 px).
-- [ ] **`debug: false`.**
+- [x] **`debug: false`** (users can turn it on under Settings → Advanced).
 - [ ] **Minimum version:** check whether `strict_min_version` can drop to 140, with a separate `gecko_android` minimum of 142. Lint said `data_collection_permissions` arrived in desktop 140 and Android 142; 142 currently excludes ESR users. Re-run `web-ext lint` to confirm.
 - [ ] **Name:** check AMO's naming rules before using "Google Docs" in the add-on name (e.g. "Docs Sparkles" vs "Sparkles for Google Docs"). Don't use Google's logo; say it's unofficial.
 - [ ] **Listing:** description, screenshots or GIF, and a privacy line saying it never reads or stores the text you type and collects no data.
