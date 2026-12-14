@@ -1,0 +1,62 @@
+# Sparkles: developer docs
+
+A Firefox (and, untested, Chrome) extension for Google Docs. Typing makes sparkles rise from the cursor; finishing a line plays a silent "bing, yay!" celebration. There is no build step: the files in `src/` are loaded as-is.
+
+| Doc | Read it when you want to… |
+|---|---|
+| [tuning.md](tuning.md) | change how things look or feel (counts, speeds, colours, words, when a line counts as done) |
+| [google-docs.md](google-docs.md) | understand or fix how keystrokes and the cursor are read from Google Docs |
+| [development.md](development.md) | load, debug, lint or install the extension, or add a new shape, effect or site |
+
+The original plan, with the decisions behind it, is in [`.agent/plans/sparkles-extension.md`](../.agent/plans/sparkles-extension.md).
+
+## How it fits together
+
+```
+Google Docs page (top frame)
+│
+├─ hidden iframe .docs-texteventtarget-iframe   ← your keystrokes land here
+│        │ keydown (capture)
+│        ▼
+│  adapters/gdocs.js   classify key → read caret before/after → decide "line done?"
+│        │ onType(kind, caret)         onLineDone(how, caretBefore)
+│        ▼
+│  content.js          routes events to effects
+│        ▼
+│  engine/effects.js   decides WHAT to spawn (sparkle, crumble, celebrate)
+│        ▼
+│  engine/particles.js pooled particles + one full-window <canvas> overlay
+│
+└─ .kix-cursor-caret   ← DOM element whose position = where effects appear
+```
+
+The extension never reads or stores the text you type. It only sees which *kind* of key was pressed (character, Enter, Backspace/Delete) and where the cursor is.
+
+## Files
+
+All files share one global object, `globalThis.SPK`. They are loaded in the order listed in `manifest.json` → `content_scripts[0].js`, and each later file relies on the earlier ones. Content scripts can't use `import`, so **order matters**.
+
+| File | Responsibility | Exposes |
+|---|---|---|
+| `src/config.js` | Every tunable value, plus `SPK.log` (prints only when `debug` is on) | `SPK.config`, `SPK.log` |
+| `src/engine/random.js` | Random helpers | `SPK.random` = `rand`, `randInt`, `pick`, `chance`, `jitter`, `weightedPick`, `pickFresh` |
+| `src/engine/particles.js` | Overlay canvas, particle pool, physics, drawing of each particle `type` | `SPK.Engine` |
+| `src/engine/effects.js` | Effect recipes: `sparkle`, `crumble`, `celebrate`; colour palettes | `SPK.Effects` |
+| `src/adapters/gdocs.js` | Everything Google Docs-specific: key capture, caret reading, line detection | `SPK.attachGDocs(handlers)` |
+| `src/content.js` | Wires adapter → effects. Top frame only, runs once | — |
+
+## Where do I change…?
+
+| I want to… | Go to |
+|---|---|
+| More or fewer sparkles, speed, size, lifetime, direction | `config.sparkle` → [tuning.md](tuning.md#typing-sparkles) |
+| Colours | `config.palettes`, `config.hueJitter` |
+| The popup words or their fonts | `config.words`, `config.fonts` |
+| How big celebrations are | `config.celebrate.big` / `.small` |
+| When a line counts as "done" | `config.lineDone`, logic in `adapters/gdocs.js` → `onKeydown` |
+| Turn off the Backspace effect | `config.deleteSparkles = false` |
+| Silence console logging | `config.debug = false` |
+| A new particle shape | `engine/particles.js` → `draw()`; see [development.md](development.md#add-a-particle-shape) |
+| A new celebration variant | `engine/effects.js` → `celebrate()`; see [development.md](development.md#add-a-celebration-variant) |
+| Fix it after Google changes Docs | [google-docs.md](google-docs.md#when-it-breaks) |
+| Support another website | a new adapter; see [development.md](development.md#support-another-site) |
