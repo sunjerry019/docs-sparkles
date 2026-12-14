@@ -1,5 +1,7 @@
 # Sparkles ✨
 
+*Sparkles – typing confetti*. An unofficial add-on, not made by or affiliated with Google.
+
 A browser extension that adds a little joy to writing in Google Docs:
 
 - **Sparkles while you type.** A few small sparkles rise from your cursor with each key you press. They float up and away from the line, so they don't cover what you just wrote.

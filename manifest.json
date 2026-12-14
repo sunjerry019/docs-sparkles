@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "Sparkles",
+  "name": "Sparkles – typing confetti",
   "version": "0.1.0",
   "description": "Sparkles while you type in Google Docs, and a little celebration when you finish a line.",
   "icons": {

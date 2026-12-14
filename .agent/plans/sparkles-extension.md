@@ -112,7 +112,7 @@ Before the first AMO upload:
 - [x] **`debug: false`** (users can turn it on under Settings → Advanced).
 - [x] **Minimum version:** desktop 140 (includes ESR), `gecko_android` 142. Lint is clean.
 - [x] **Version:** `0.1.0` for the first release.
-- [ ] **Name:** check AMO's naming rules before using "Google Docs" in the add-on name (e.g. "Docs Sparkles" vs "Sparkles for Google Docs"). Don't use Google's logo; say it's unofficial.
+- [x] **Name:** "Sparkles – typing confetti" (site-neutral, so Overleaf fits later). Google Docs is mentioned only in the description; no Google logo, and the listing says it is unofficial.
 - [ ] **Listing:** description, screenshots or GIF, and a privacy line saying it never reads or stores the text you type and collects no data.
 - [ ] Source is plain unminified JS with no build step, so no separate source upload is needed for review.
 
