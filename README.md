@@ -75,3 +75,7 @@ To preview every effect without Google Docs, open `playground/index.html` in a b
 ## License
 
 [MIT](LICENSE)
+
+
+## Acknowledgements
+Vibe-coded with Claude Opus 5.5. Ideas are human.
