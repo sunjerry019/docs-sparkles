@@ -1,17 +1,25 @@
 {
   "manifest_version": 3,
   "name": "Sparkles",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "description": "Sparkles while you type in Google Docs, and a little celebration when you finish a line.",
+  "icons": {
+    "48": "icons/icon-48.png",
+    "96": "icons/icon-96.png",
+    "128": "icons/icon-128.png"
+  },
   "browser_specific_settings": {
     "gecko": {
-      "id": "sparkles@local.dev",
-      "strict_min_version": "142.0",
+      "id": "{f959c2e3-6041-4280-ac40-1c5a39f64235}",
+      "strict_min_version": "140.0",
       "data_collection_permissions": {
         "required": [
           "none"
         ]
       }
+    },
+    "gecko_android": {
+      "strict_min_version": "142.0"
     }
   },
   "permissions": [
@@ -43,6 +51,10 @@
   },
   "action": {
     "default_title": "Sparkles",
-    "default_popup": "popup/popup.html"
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png"
+    }
   }
 }

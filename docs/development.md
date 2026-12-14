@@ -84,7 +84,11 @@ npm run lint                # Mozilla's add-on linter
 - on a fake Docs page served by request routing (no Google login needed), the content scripts attach, typing creates the overlay, and Enter celebrates
 - switching off in the popup stops a Docs tab live
 
-Lint should show 0 errors and 0 warnings. `strict_min_version` is `142.0` because Mozilla's linter requires `data_collection_permissions` (set to `"none"`), which needs Firefox 142.
+Lint should show 0 errors and 0 warnings. Mozilla's linter requires `data_collection_permissions` (set to `"none"`), which needs Firefox 140 on desktop and 142 on Android. That's why `strict_min_version` is `140.0` and `gecko_android.strict_min_version` is `142.0`.
+
+The add-on ID in `browser_specific_settings.gecko.id` ties updates to the Mozilla Add-ons listing. **Never change it.**
+
+**Icons:** `icons/sparkles.svg` is the source. The PNGs (16 and 32 for the toolbar, 48, 96 and 128 for the add-on) are rendered from it; if you change the SVG, re-render them at the same sizes with transparent backgrounds.
 
 ## Debugging
 

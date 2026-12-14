@@ -26,7 +26,7 @@ A listing on Mozilla Add-ons is on its way. Until then, you can install it from 
 
 A temporary add-on is removed when Firefox restarts. To keep it installed in Firefox Developer Edition or Nightly, see [docs/development.md](docs/development.md#install-permanently-developer-edition).
 
-Requires Firefox 142 or later.
+Requires Firefox 140 or later.
 
 ### Chrome
 

@@ -106,11 +106,12 @@ The same code should run in Chrome with small adjustments:
 Decision (2026-12-14): publish **listed on addons.mozilla.org (AMO)**, source on **GitHub**, under the **MIT** licence (already in `LICENSE`). Release Firefox won't install unsigned add-ons, so GitHub alone only reaches Developer Edition/Nightly users. Chrome Web Store only after Chrome is actually tested.
 
 Before the first AMO upload:
-- [ ] **Permanent `gecko.id`.** `sparkles@local.dev` is a placeholder, and the ID should be treated as fixed after the first upload (e.g. `docs-sparkles@<something you own>`).
+- [x] **Permanent `gecko.id`:** `{f959c2e3-6041-4280-ac40-1c5a39f64235}` (a UUID, so it isn't tied to a username). Fixed from the first upload on; never change it.
 - [x] **Options page** (step 5): settings page + toolbar popup (on/off, amount, toggles, palette, preview, debug).
-- [ ] **Icons** (48 and 96 px).
+- [x] **Icons:** `icons/sparkles.svg` is the source; PNGs at 16/32 (toolbar) and 48/96/128 (add-on). Re-render the PNGs if the SVG changes.
 - [x] **`debug: false`** (users can turn it on under Settings → Advanced).
-- [ ] **Minimum version:** check whether `strict_min_version` can drop to 140, with a separate `gecko_android` minimum of 142. Lint said `data_collection_permissions` arrived in desktop 140 and Android 142; 142 currently excludes ESR users. Re-run `web-ext lint` to confirm.
+- [x] **Minimum version:** desktop 140 (includes ESR), `gecko_android` 142. Lint is clean.
+- [x] **Version:** `0.1.0` for the first release.
 - [ ] **Name:** check AMO's naming rules before using "Google Docs" in the add-on name (e.g. "Docs Sparkles" vs "Sparkles for Google Docs"). Don't use Google's logo; say it's unofficial.
 - [ ] **Listing:** description, screenshots or GIF, and a privacy line saying it never reads or stores the text you type and collects no data.
 - [ ] Source is plain unminified JS with no build step, so no separate source upload is needed for review.
