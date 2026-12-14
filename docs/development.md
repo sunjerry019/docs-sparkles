@@ -16,12 +16,24 @@ Click **Reload** for Sparkles in `about:debugging`, **then refresh the Docs tab*
 ### Install permanently (Developer Edition)
 
 1. In `about:config`, set `xpinstall.signatures.required` to `false`.
-2. Package it: `npx web-ext build --ignore-files ".agent/**" "docs/**" "logs/**" "tests/**"`. This writes a zip to `web-ext-artifacts/`, which is gitignored.
+2. Package it: `npx web-ext build --ignore-files ".agent/**" "docs/**" "logs/**" "tests/**" "playground/**"`. This writes a zip to `web-ext-artifacts/`, which is gitignored.
 3. Go to `about:addons` → gear icon → **Install Add-on From File…** → pick the zip. You may need to rename it to `.xpi`.
 
 ### Live reload alternative
 
 `npx web-ext run --firefox=firefoxdeveloperedition` reloads on every save. It starts a fresh profile, so you have to sign in to Google there.
+
+## Playground: preview effects without Google Docs
+
+Open `playground/index.html` directly in any browser (double-click it, or `open playground/index.html`). It loads the real `src/config.js` and engine files, so after editing them just **refresh the page**. No extension reload is needed.
+
+- **Celebrations:** one button per variant (Enter-size or wrap-size), **Random pick** (the real weighted pick), and **Auto-play all**, which cycles through every variant with its name shown.
+- **Typing:** type in the practice page like a Doc (same Enter/wrap rules as the adapter), or use **Simulate typing** at 30–110 wpm to judge density and the streak.
+- **Streak heat:** the live meter; drag the slider, and tick **Hold** to pin it (e.g. 100% to see full-streak sparkles).
+- **Look:** palette, rise above / fall below, reduced motion, Backspace crumbs.
+- **Log:** the same `[sparkles]` messages as the console.
+
+Changes made in the panel are not saved; they last until refresh. To keep them, edit `src/config.js`. The playground is dev-only and is excluded from the packaged add-on.
 
 ## Chrome (untested)
 

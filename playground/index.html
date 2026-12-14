@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sparkles playground</title>
+  <link rel="stylesheet" href="playground.css">
+</head>
+<body>
+  <header>
+    <h1>Sparkles playground</h1>
+    <p>Loads <code>src/</code> directly. Edit <code>src/config.js</code>, then refresh this page.</p>
+  </header>
+
+  <main>
+    <section class="desk" aria-label="Practice document">
+      <div id="paper" class="paper" contenteditable="true" spellcheck="false">
+        <p>Type here like in Google Docs. Letters sparkle; press Enter at the end of a line to celebrate.</p>
+        <p>Long lines that wrap on their own get a smaller celebration, like this one does when it runs past the right edge of the page.</p>
+        <p><br></p>
+      </div>
+    </section>
+
+    <aside class="panel">
+      <div class="now" id="now" aria-live="polite">&nbsp;</div>
+
+      <fieldset>
+        <legend>Celebrations</legend>
+        <div class="seg" role="radiogroup" aria-label="Size">
+          <label><input type="radio" name="size" value="big" checked> Enter (big)</label>
+          <label><input type="radio" name="size" value="small"> Wrap (small)</label>
+        </div>
+        <div class="grid" id="variants"></div>
+        <div class="row">
+          <button type="button" id="random">Random pick</button>
+          <button type="button" id="autoplay" aria-pressed="false">Auto-play all</button>
+        </div>
+        <p class="hint">Buttons play at the end of the last line of text. Auto-play cycles through every variant.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Typing</legend>
+        <div class="row">
+          <button type="button" id="simulate" aria-pressed="false">Simulate typing</button>
+          <select id="wpm" aria-label="Typing speed">
+            <option value="30">30 wpm</option>
+            <option value="50" selected>50 wpm</option>
+            <option value="80">80 wpm</option>
+            <option value="110">110 wpm</option>
+          </select>
+        </div>
+        <label class="meter-label" for="heat">Streak heat <span id="heatValue">0%</span></label>
+        <input type="range" id="heat" min="0" max="100" value="0">
+        <label class="check"><input type="checkbox" id="holdHeat"> Hold heat at slider value</label>
+        <p class="hint" id="alive">0 particles alive</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Look</legend>
+        <label class="field">Palette <select id="palette"></select></label>
+        <div class="seg" role="radiogroup" aria-label="Sparkle direction">
+          <label><input type="radio" name="emit" value="above"> Rise above</label>
+          <label><input type="radio" name="emit" value="below"> Fall below</label>
+        </div>
+        <label class="check"><input type="checkbox" id="reduced"> Reduced motion</label>
+        <label class="check"><input type="checkbox" id="crumble"> Backspace crumbs</label>
+      </fieldset>
+
+      <fieldset class="log-box">
+        <legend>Log</legend>
+        <ol id="log" class="log"></ol>
+      </fieldset>
+    </aside>
+  </main>
+
+  <script src="../src/config.js"></script>
+  <script src="../src/engine/random.js"></script>
+  <script src="../src/engine/particles.js"></script>
+  <script src="../src/engine/effects.js"></script>
+  <script src="playground.js"></script>
+</body>
+</html>

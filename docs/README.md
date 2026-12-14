@@ -6,7 +6,7 @@ A Firefox (and, untested, Chrome) extension for Google Docs. Typing makes sparkl
 |---|---|
 | [tuning.md](tuning.md) | change how things look or feel (counts, speeds, colours, words, when a line counts as done) |
 | [google-docs.md](google-docs.md) | understand or fix how keystrokes and the cursor are read from Google Docs |
-| [development.md](development.md) | load, debug, lint or install the extension, or add a new shape, effect or site |
+| [development.md](development.md) | preview effects in the playground; load, debug, lint or install the extension; add a new shape, effect or site |
 
 The original plan, with the decisions behind it, is in [`.agent/plans/sparkles-extension.md`](../.agent/plans/sparkles-extension.md).
 
@@ -54,7 +54,7 @@ All files share one global object, `globalThis.SPK`. They are loaded in the orde
 | The popup words or their fonts | `config.words`, `config.fonts` |
 | Which celebrations play, and how often | `config.celebrate.variants`, `jackpotChance` → [tuning.md](tuning.md#celebrations) |
 | How big celebrations are | `config.celebrate.big` / `.small` |
-| Preview one celebration | `config.debugForceVariant` |
+| Preview celebrations, typing, streak | open `playground/index.html` → [development.md](development.md#playground-preview-effects-without-google-docs) |
 | The typing streak (heat) | `config.streak` → [tuning.md](tuning.md#typing-streak) |
 | How often colours change | `config.palette`, `celebrate.paletteChangeChance` |
 | When a line counts as "done" | `config.lineDone`, logic in `adapters/gdocs.js` → `onKeydown` |
