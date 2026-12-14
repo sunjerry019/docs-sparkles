@@ -1,0 +1,77 @@
+# Sparkles ✨
+
+A browser extension that adds a little joy to writing in Google Docs:
+
+- **Sparkles while you type.** A few small sparkles rise from your cursor with each key you press. They float up and away from the line, so they don't cover what you just wrote.
+- **A silent "bing, yay!" when you finish a line.** Press Enter at the end of a line, or let a line wrap on its own, and you get a small celebration: a ring, a star burst, confetti, fireworks or a word like "nice!".
+- **Never quite the same twice.** Effects, colours and words are picked at random. Colour palettes change every few hundred characters, typing fast builds a streak that makes sparkles bigger and brighter, and about 1 in 50 Enter presses hits a rare jackpot.
+
+There is no sound.
+
+## Privacy
+
+Sparkles never reads, stores or sends what you type. It only notices *that* a key was pressed (a character, Enter or Backspace) and where your cursor is on screen. It collects no data and makes no network requests. Your settings are saved in your browser, and synced if you use browser sync.
+
+It only runs on Google Docs documents (`https://docs.google.com/document/*`).
+
+## Install
+
+### Firefox
+
+A listing on Mozilla Add-ons is on its way. Until then, you can install it from source:
+
+1. Download or clone this repository.
+2. Go to `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on…** and pick `manifest.json`.
+3. Open a Google Doc and start typing. If nothing happens, click the puzzle-piece icon and allow Sparkles on docs.google.com.
+
+A temporary add-on is removed when Firefox restarts. To keep it installed in Firefox Developer Edition or Nightly, see [docs/development.md](docs/development.md#install-permanently-developer-edition).
+
+Requires Firefox 142 or later.
+
+### Chrome
+
+1. Download or clone this repository.
+2. Go to `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and pick the repository folder.
+
+Chrome may show a warning about `browser_specific_settings`. That entry is for Firefox and can be ignored. Chrome support has only been tested against a simulated Google Docs page so far, so please open an issue if something doesn't work.
+
+## Settings
+
+Click the Sparkles icon in the toolbar to switch it on or off and change the amount of sparkles. **All settings…** opens the full settings page, where you can:
+
+- choose whether Enter, line wraps or both celebrate
+- turn off the popup words, the typing streak, the jackpot or the crumbs that fall when you delete
+- make sparkles fall below the line instead of rising above it
+- pick one colour palette instead of changing now and then
+- preview the effects
+
+Changes apply straight away in open Docs tabs. If your system is set to reduce motion, Sparkles automatically shows far fewer particles and skips the biggest effects.
+
+## Known limitations
+
+- Google Docs only, for now. Support for Overleaf is planned.
+- Sparkles depends on how Google Docs builds its page. If Google changes that, it may stop working until it's updated.
+
+## Development
+
+The extension is plain JavaScript with no dependencies and no build step. The docs explain how it works and where to change things:
+
+- [docs/README.md](docs/README.md): how it fits together, and where to change what
+- [docs/tuning.md](docs/tuning.md): every setting in `src/config.js`
+- [docs/google-docs.md](docs/google-docs.md): how keystrokes and the cursor are read from Google Docs, and what to do when it breaks
+- [docs/development.md](docs/development.md): loading, testing, the effects playground and packaging
+
+Quick commands (after `npm install`, which installs the dev tools only):
+
+```sh
+npm test           # smoke test of the effects engine and settings (Node)
+npm run test:e2e   # loads the extension in headless Chromium
+npm run lint       # Mozilla's add-on linter
+npm run build      # packaged add-on zip in web-ext-artifacts/
+```
+
+To preview every effect without Google Docs, open `playground/index.html` in a browser.
+
+## License
+
+[MIT](LICENSE)

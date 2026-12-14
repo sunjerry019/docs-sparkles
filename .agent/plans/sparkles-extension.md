@@ -86,7 +86,7 @@ All Google Docs-specific code lives in `adapters/gdocs.js`. Another site later =
 4. **Variety:** all celebration variants, palettes, typing streak, jackpot.
 5. **Polish:** reduced motion, options page, performance check on a long document. *Done 2026-12-14: settings page + popup, debug off by default, synthetic perf check (60 fps at 4× CPU throttle). A long real Doc is still to be checked by the user.*
 6. **Packaging** (below).
-7. **README** Write a README to the root of the repo
+7. **README** Write a README to the root of the repo. *Drafted before packaging; after step 6, add the Mozilla Add-ons link, the final name and a screenshot or GIF.*
 
 ## Chrome compatibility
 The same code should run in Chrome with small adjustments:
