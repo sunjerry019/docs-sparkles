@@ -15,7 +15,11 @@ Google Docs draws the document onto a `<canvas>`, so the page holds no ordinary 
    - `getBoundingClientRect()` on it gives screen coordinates for sparkles.
    - If not found, use the last known position or skip the effect.
 
-Both selectors are recalled from memory and have not been checked in a live doc. Step 1 verifies them before anything else is built.
+**Spike result (2026-12-14, Firefox Developer Edition only; Chrome not yet tested):**
+- `.docs-texteventtarget-iframe` exists (`src="javascript:undefined"`). Listeners on its `contentDocument` from the top-frame script receive every key. The top document receives none.
+- `.kix-cursor-caret` is present and its rect tracks the cursor; soft wraps show up as a downward caret jump.
+- Decision: single capture path via `iframe.contentDocument` from the top frame; no `all_frames`.
+- Still unverified: telling our own caret apart from collaborators' carets.
 
 ## What "done with a line" means (assumption, can be changed)
 - **Enter pressed** (new paragraph): the big "bing, yay!" celebration.
