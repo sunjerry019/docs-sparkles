@@ -16,7 +16,7 @@ Click **Reload** for Sparkles in `about:debugging`, **then refresh the Docs tab*
 ### Install permanently (Developer Edition)
 
 1. In `about:config`, set `xpinstall.signatures.required` to `false`.
-2. Package it: `npx web-ext build --ignore-files ".agent/**" "docs/**" "logs/**"`. This writes a zip to `web-ext-artifacts/`, which is gitignored.
+2. Package it: `npx web-ext build --ignore-files ".agent/**" "docs/**" "logs/**" "tests/**"`. This writes a zip to `web-ext-artifacts/`, which is gitignored.
 3. Go to `about:addons` → gear icon → **Install Add-on From File…** → pick the zip. You may need to rename it to `.xpi`.
 
 ### Live reload alternative
@@ -32,6 +32,7 @@ Click **Reload** for Sparkles in `about:debugging`, **then refresh the Docs tab*
 ```
 npx web-ext lint --source-dir . --ignore-files ".agent/**" "docs/**" "logs/**"
 for f in src/*.js src/*/*.js; do node --check "$f"; done
+node tests/smoke.js
 ```
 
 Expect 0 errors and 0 warnings. `strict_min_version` is `142.0` because Mozilla's linter requires `data_collection_permissions` (set to `"none"`), which needs Firefox 142.
@@ -54,14 +55,16 @@ In [`src/engine/particles.js`](../src/engine/particles.js), add a `case "yoursha
 
 | Field | Meaning |
 |---|---|
-| `type` | `dot`, `star4`, `diamond`, `glyph`, `ring`, `flash`, `text` |
+| `type` | `dot`, `star4`, `diamond`, `glyph`, `confetti`, `ring`, `flash`, `text`, `edgeGlow` (full-window, ignores `x`/`y`) |
 | `x`, `y`, `vx`, `vy` | Position (viewport px) and velocity (px/s) |
 | `gravity` | Vertical acceleration (px/s²). Negative floats up. |
 | `drag` | Velocity multiplier per 1/60 s (`1` = none) |
 | `life`, `delay` | Lifetime, and wait before appearing (ms) |
 | `size`, `rot`, `vrot` | Size, rotation (rad), spin (rad/s) |
 | `color` | Any CSS colour |
-| `twinkle`, `phase` | Twinkle speed (0 = off) and its phase |
+| `twinkle`, `phase` | Twinkle speed (0 = off) and its phase (also used as the sway/flip phase, and as the start hue for `edgeGlow`) |
+| `glow` | `star4`: opacity of the soft halo (default 0.22) |
+| `flip`, `sway`, `swaySpeed` | `confetti`: turn-over speed; side-to-side drift amplitude (px/s) and speed |
 | `r0`, `r1`, `lineWidth` | `ring`/`flash`: start and end radius, stroke width |
 | `text`, `font` | `text`: the string and CSS font-family |
 | `tag` | Group name, counted with `engine.countTag(tag)` (used for `sparkle.maxAlive`) |
@@ -70,7 +73,47 @@ Particles fade out over their life (`ring`, `flash` and `text` have their own ea
 
 ### Add a celebration variant
 
-`Effects.celebrate(x, y, size)` in [`src/engine/effects.js`](../src/engine/effects.js) is currently one recipe with random variation. To add variants (planned as step 4), split it into functions such as `ringBing`, `starburst` or `confetti`, and pick one per call with `weightedPick` (avoiding the previous one with `pickFresh`). Put weights and sizes in `config.celebrate` so they stay tunable.
+In [`src/engine/effects.js`](../src/engine/effects.js), add a function to the `VARIANTS` object:
+
+```js
+sparkleRain(x, y, size, P, boost) {
+  // `this` is the Effects instance. P = config.celebrate.big|small, boost >= 1 from the streak.
+  this.ring(x, y, rand(P.ringMin, P.ringMax));
+  this.burst(x, y, this.count(10, 20, boost), { gravityMin: -50, gravityMax: 0 });
+  this.maybeWord(x, y, size, P);
+},
+```
+
+Then give it a weight in `config.celebrate.variants.big` and/or `.small`. Preview it with `debugForceVariant: "sparkleRain"`.
+
+Building blocks on `Effects`:
+
+- `flash(x, y, r)`
+- `ring(x, y, r, { lineWidth, life, delay, color })`
+- `burst(x, y, n, { speedMin, speedMax, gravityMin, gravityMax, drag, lifeMin, lifeMax, delay, sizeMul, shapes, color: (i, n) => css })`
+- `confettiPop(x, y, n, power, colorFn)`
+- `word(x, y, px, text?, color?)` and `maybeWord(x, y, size, P)`
+- `count(min, max, boost)`: respects reduced motion
+- `color()`: from the active palette
+- `rainbow(i, n, offset)`: module-level helper
+
+Use `delay` to stage things over time; `fireworks` is an example.
+
+### Smoke test
+
+```
+node tests/smoke.js
+```
+
+This loads the engine and effects into Node with a fake canvas, then:
+
+- types 80 fast characters
+- plays every celebration variant at both sizes
+- checks for NaN or invalid values reaching the canvas
+- checks that the animation loop stops once particles die
+- checks that no variant repeats back-to-back
+
+It catches runtime errors, not visual quality: judge that in a real Doc.
 
 ### Support another site
 

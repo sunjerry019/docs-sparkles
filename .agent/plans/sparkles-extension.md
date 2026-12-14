@@ -86,6 +86,7 @@ All Google Docs-specific code lives in `adapters/gdocs.js`. Another site later =
 4. **Variety:** all celebration variants, palettes, typing streak, jackpot.
 5. **Polish:** reduced motion, options page, performance check on a long document.
 6. **Packaging** (below).
+7. **README** Write a README to the root of the repo
 
 ## Chrome compatibility
 The same code should run in Chrome with small adjustments:
@@ -100,3 +101,16 @@ The same code should run in Chrome with small adjustments:
 - **Development:** `web-ext run` for live reload, or "temporary add-on" from `about:debugging`.
 - **Temporary add-ons disappear when Firefox restarts.**
 - **Permanent:** either sign it as an "unlisted" add-on on addons.mozilla.org (free, not published), or use Firefox Developer Edition / Nightly with `xpinstall.signatures.required` = false.
+
+## Publishing (step 6)
+Decision (2026-12-14): publish **listed on addons.mozilla.org (AMO)**, source on **GitHub**, under the **MIT** licence (already in `LICENSE`). Release Firefox won't install unsigned add-ons, so GitHub alone only reaches Developer Edition/Nightly users. Chrome Web Store only after Chrome is actually tested.
+
+Before the first AMO upload:
+- [ ] **Permanent `gecko.id`.** `sparkles@local.dev` is a placeholder, and the ID should be treated as fixed after the first upload (e.g. `docs-sparkles@<something you own>`).
+- [ ] **Options page** (step 5): at least on/off and intensity, since users can't edit `config.js`.
+- [ ] **Icons** (48 and 96 px).
+- [ ] **`debug: false`.**
+- [ ] **Minimum version:** check whether `strict_min_version` can drop to 140, with a separate `gecko_android` minimum of 142. Lint said `data_collection_permissions` arrived in desktop 140 and Android 142; 142 currently excludes ESR users. Re-run `web-ext lint` to confirm.
+- [ ] **Name:** check AMO's naming rules before using "Google Docs" in the add-on name (e.g. "Docs Sparkles" vs "Sparkles for Google Docs"). Don't use Google's logo; say it's unofficial.
+- [ ] **Listing:** description, screenshots or GIF, and a privacy line saying it never reads or stores the text you type and collects no data.
+- [ ] Source is plain unminified JS with no build step, so no separate source upload is needed for review.

@@ -50,16 +50,69 @@ Every particle also gets random rotation, spin, and a 50% chance to twinkle. Tho
 
 ## Celebrations
 
-`config.celebrate`. `big` plays on Enter, `small` on a soft wrap. Each celebration is a flash, a ring (sometimes two), a burst of stars, and sometimes a word.
+`config.celebrate`. `big` plays on Enter, `small` on a soft wrap.
 
-| Key | big | small | Effect |
+### Variants
+
+Each celebration picks one variant by weight from `variants.big` or `variants.small`. The same variant never plays twice in a row. A weight of `0` disables a variant.
+
+| Variant | Looks like | big | small |
 |---|---|---|---|
-| `burstMin` / `burstMax` | 22 / 36 | 8 / 14 | Number of stars in the burst. |
-| `ringMin` / `ringMax` | 50 / 80 | 26 / 40 | Final radius of the "bing" ring. |
-| `wordChance` | 1 | 0.25 | Chance a word pops up. |
-| `doubleRingChance` | 0.5 | 0.15 | Chance of a second, delayed, larger ring. |
+| `ringBing` | Flash, a glowing ring (sometimes two) and a halo of dots riding outward | 25 | 40 |
+| `starburst` | Flash, ring and a radial burst of stars | 25 | 40 |
+| `wordPop` | A big word pops up with sparkles around it | 20 | 20 |
+| `confetti` | Party popper: confetti shoots up from the line end and flutters down | 15 | 0 |
+| `fireworks` | 1–3 rockets fly up and burst, each in one colour | 15 | 0 |
+| `jackpot` | Rainbow shockwave rings, a rainbow glow around the window edges, a rainbow burst, confetti and a big word | `jackpotChance` | never |
 
-`paletteChangeChance` (`0.35`) is the chance the colour palette switches after any celebration.
+`jackpotChance` (`0.02`, about 1 in 50) is checked first on every Enter celebration. Its words come from `jackpotWords`. A jackpot always switches the palette.
+
+**Preview a variant:** set `debugForceVariant` to its name (e.g. `"jackpot"`). Every celebration then plays that one. Set it back to `null` afterwards.
+
+### Sizes
+
+| Key | big | small | Used by |
+|---|---|---|---|
+| `burstMin` / `burstMax` | 22 / 36 | 8 / 14 | `starburst`: stars in the burst |
+| `ringMin` / `ringMax` | 50 / 80 | 26 / 40 | all except `fireworks` and `jackpot`: ring radius |
+| `wordChance` | 0.7 | 0.2 | all except `wordPop` and `jackpot`: chance of a popup word |
+| `doubleRingChance` | 0.5 | 0.15 | `ringBing`: chance of a second, delayed ring |
+| `confettiMin` / `confettiMax` | 30 / 45 | 12 / 18 | `confetti`: number of pieces |
+| `fireworksMin` / `fireworksMax` | 2 / 3 | 1 / 1 | `fireworks`: number of rockets |
+
+`paletteChangeChance` (`0.35`) is the chance the colour palette switches after a celebration.
+
+## Typing streak
+
+`config.streak`. A hidden "heat" value from 0 to 1 rises while you type quickly and cools when you pause. By default heat makes sparkles **bigger, faster and glowier, not more numerous**, so density stays as tuned in `config.sparkle`. Celebrations also get bigger. Held-down keys (auto-repeat) never build heat. With debug on, the console logs `streak heat 25%`, `50%` and so on.
+
+Measured with `node tests/smoke.js` after 100 characters: 30 wpm → 0.02, 50 wpm → 0.40, 90 wpm → 1.00.
+
+| Key | Default | Effect |
+|---|---|---|
+| `fastMs` / `gainFast` | `180` / `0.02` | A character typed within 180 ms of the previous one (about 65+ wpm) adds 0.02 (about 50 fast characters to full heat). |
+| `slowMs` / `gainSlow` | `350` / `0.004` | Within 350 ms (about 35+ wpm) adds a little. Slower adds nothing. |
+| `graceMs` | `600` | Pauses shorter than this don't cool the streak. |
+| `decayTauMs` | `1500` | After the grace period, heat falls off exponentially with this time constant. |
+| `sizeBoost` / `speedBoost` | `0.3` / `0.2` | +30% size, +20% speed at full heat. |
+| `glowBoost` | `0.35` | Extra halo opacity on star sparkles. |
+| `countBoost` | `0` | Extra sparkles per keystroke at full heat (`0.5` = +50%). Off by default because it makes fast typing crowded. |
+| `maxAliveBoost` | `0` | Raises `sparkle.maxAlive` by up to this many at full heat. |
+| `celebrationBoost` | `0.5` | Celebrations get up to 50% more particles (and slightly larger rings). |
+
+`repeatSparkleChance` (`0.4`, top level of the config): when a key is held down, only this fraction of its repeats sparkle.
+
+To turn the streak off, set `gainFast` and `gainSlow` to `0`.
+
+## Palette rotation
+
+The active palette changes:
+
+- after a random number of typed characters between `palette.changeEveryCharsMin` and `changeEveryCharsMax` (200–400)
+- with `celebrate.paletteChangeChance` after a celebration
+- always after a jackpot
+
+It never switches to the palette that's already active.
 
 ## Words, fonts, colours
 

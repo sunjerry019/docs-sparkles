@@ -1,0 +1,130 @@
+// Headless smoke test: runs every effect against a fake canvas and checks for runtime errors,
+// invalid values reaching the canvas, density caps, and the streak behaviour.
+// Usage: node tests/smoke.js
+const fs = require("fs");
+const vm = require("vm");
+const path = require("path");
+
+const root = path.join(__dirname, "..");
+const failures = [];
+const check = (ok, msg) => {
+  if (!ok) failures.push(msg);
+};
+
+function load({ reducedMotion }) {
+  const state = { raf: [], now: 0, bad: [] };
+  const badNum = (v) => typeof v === "number" && !Number.isFinite(v);
+  const badStr = (v) => typeof v === "string" && v.includes("NaN");
+  const gradient = () => ({ addColorStop: (o, c) => (badNum(o) || badStr(c)) && state.bad.push(`stop ${o} ${c}`) });
+  const ctx = new Proxy(
+    {},
+    {
+      get(t, k) {
+        if (k in t) return t[k];
+        if (k === "createRadialGradient" || k === "createLinearGradient") return gradient;
+        return (...args) => {
+          if (args.some(badNum)) state.bad.push(`${String(k)}(${args.join(", ")})`);
+        };
+      },
+      set(t, k, v) {
+        if (badNum(v) || badStr(v)) state.bad.push(`${String(k)} = ${v}`);
+        t[k] = v;
+        return true;
+      },
+    }
+  );
+  const el = () => ({ style: {}, dataset: {}, setAttribute() {}, getContext: () => ctx, appendChild() {} });
+  const sandbox = {
+    console, Math, Object, Number, Array, String, JSON,
+    performance: { now: () => state.now },
+    requestAnimationFrame: (f) => state.raf.push(f),
+    document: { createElement: el, documentElement: el(), addEventListener() {}, hidden: false, querySelectorAll: () => [], querySelector: () => null },
+    innerWidth: 1280, innerHeight: 800, devicePixelRatio: 2,
+    addEventListener() {},
+    matchMedia: () => ({ matches: reducedMotion }),
+  };
+  sandbox.window = sandbox;
+  sandbox.globalThis = sandbox;
+  vm.createContext(sandbox);
+  for (const f of ["src/config.js", "src/engine/random.js", "src/engine/particles.js", "src/engine/effects.js"]) {
+    vm.runInContext(fs.readFileSync(path.join(root, f), "utf8"), sandbox, { filename: f });
+  }
+  const SPK = sandbox.SPK;
+  SPK.config.debug = false;
+  const engine = new SPK.Engine(SPK.config.maxParticles);
+  const fx = new SPK.Effects(engine);
+  const pump = (ms) => {
+    for (let t = 0; t < ms; t += 16) {
+      state.now += 16;
+      const q = state.raf;
+      state.raf = [];
+      q.forEach((f) => f(state.now));
+    }
+  };
+  return { SPK, engine, fx, pump, state };
+}
+
+const caret = { x: 400, y: 300, h: 19 };
+
+for (const reducedMotion of [false, true]) {
+  const label = reducedMotion ? "[reduced motion]" : "[normal]";
+  console.log(label);
+  const { SPK, engine, fx, pump, state } = load({ reducedMotion });
+  const C = SPK.config;
+
+  // Streak at different typing speeds, and the density cap.
+  for (const [name, interval] of [["slow, 30 wpm", 400], ["steady, 50 wpm", 240], ["fast, 90 wpm", 130]]) {
+    fx.heat = 0;
+    engine.clear();
+    let peak = 0;
+    for (let i = 0; i < 100; i++) {
+      fx.sparkle(caret);
+      pump(interval);
+      peak = Math.max(peak, engine.countTag("sparkle"));
+    }
+    console.log(`  ${name.padEnd(15)} heat after 100 chars: ${fx.currentHeat().toFixed(2)}  peak sparkles alive: ${peak}`);
+    check(peak <= C.sparkle.maxAlive + C.streak.maxAliveBoost, `${label} ${name}: ${peak} sparkles alive exceeds the cap`);
+  }
+
+  // Held key: repeats must not build the streak.
+  fx.heat = 0;
+  for (let i = 0; i < 100; i++) {
+    fx.sparkle(caret, { repeat: true });
+    pump(33);
+  }
+  check(fx.currentHeat() === 0, `${label} held key built the streak`);
+
+  fx.crumble(caret);
+  pump(1000);
+
+  // Every celebration variant at both sizes: runs, and the loop stops afterwards.
+  for (const v of SPK.celebrationVariants) {
+    for (const size of ["big", "small"]) {
+      C.debugForceVariant = v;
+      fx.celebrate(400, 300, size);
+      const spawned = engine.live.length;
+      pump(3000);
+      check(engine.live.length === 0 && !engine.running, `${label} ${v}/${size} still animating after 3 s`);
+      if (size === "big") console.log(`  ${v.padEnd(10)} big spawns ${spawned}`);
+    }
+  }
+  C.debugForceVariant = null;
+
+  // Random picks: never the same variant twice in a row.
+  let prev = null;
+  let repeats = 0;
+  for (let i = 0; i < 1000; i++) {
+    fx.celebrate(400, 300, i % 2 ? "big" : "small");
+    if (fx.lastVariant === prev) repeats++;
+    prev = fx.lastVariant;
+    engine.clear();
+  }
+  check(repeats === 0, `${label} a variant repeated back-to-back ${repeats}×`);
+  check(state.bad.length === 0, `${label} invalid canvas values: ${state.bad.slice(0, 3).join("; ")}`);
+}
+
+if (failures.length) {
+  console.error("\nFAIL\n- " + failures.join("\n- "));
+  process.exit(1);
+}
+console.log("\nOK");

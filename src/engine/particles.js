@@ -8,7 +8,7 @@
 
   const DEFAULTS = {
     tag: "", // optional group name, for countTag()
-    type: "dot", // dot | star4 | diamond | glyph | ring | flash | text
+    type: "dot", // dot | star4 | diamond | glyph | confetti | ring | flash | text | edgeGlow
     x: 0,
     y: 0,
     vx: 0,
@@ -23,6 +23,11 @@
     color: "#fff",
     twinkle: 0, // twinkle speed (0 = none)
     phase: 0,
+    glow: 0.22, // star4: opacity of the soft halo
+    // confetti
+    flip: 0, // flip speed (the piece turns over as it falls)
+    sway: 0, // side-to-side drift amplitude, px/s
+    swaySpeed: 0,
     // ring / flash
     r0: 0,
     r1: 40,
@@ -139,6 +144,7 @@
         p.vx *= d;
         p.vy = p.vy * d + p.gravity * dt;
         p.x += p.vx * dt;
+        if (p.sway) p.x += Math.sin(p.age * 0.001 * p.swaySpeed + p.phase) * p.sway * dt;
         p.y += p.vy * dt;
         p.rot += p.vrot * dt;
         this.draw(ctx, p, p.age / p.life);
@@ -166,7 +172,7 @@
       switch (p.type) {
         case "star4": {
           ctx.rotate(p.rot);
-          ctx.globalAlpha = alpha * 0.22;
+          ctx.globalAlpha = alpha * Math.min(1, p.glow);
           ctx.beginPath();
           ctx.arc(0, 0, p.size * 2, 0, TAU);
           ctx.fill();
@@ -178,6 +184,34 @@
         case "diamond": {
           ctx.rotate(p.rot);
           ctx.fillRect(-p.size * 0.7, -p.size * 0.7, p.size * 1.4, p.size * 1.4);
+          break;
+        }
+        case "confetti": {
+          ctx.rotate(p.rot);
+          // Turning over: squash vertically; never fully flat so it doesn't vanish.
+          ctx.scale(1, Math.max(0.15, Math.abs(Math.cos(p.age * 0.001 * p.flip + p.phase))));
+          ctx.fillRect(-p.size, -p.size * 0.5, p.size * 2, p.size);
+          break;
+        }
+        case "edgeGlow": {
+          // Full-window rainbow glow along the edges (jackpot). Ignores x/y.
+          ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+          ctx.globalAlpha = Math.sin(Math.PI * k) * 0.5;
+          const band = Math.min(this.w, this.h) * 0.12;
+          const hue = p.phase + p.age * 0.24;
+          const edges = [
+            [0, 0, 0, band, 0, 0, this.w, band],
+            [0, this.h, 0, this.h - band, 0, this.h - band, this.w, band],
+            [0, 0, band, 0, 0, 0, band, this.h],
+            [this.w, 0, this.w - band, 0, this.w - band, 0, band, this.h],
+          ];
+          edges.forEach(([x0, y0, x1, y1, rx, ry, rw, rh], i) => {
+            const g = ctx.createLinearGradient(x0, y0, x1, y1);
+            g.addColorStop(0, `hsl(${((hue + i * 90) % 360).toFixed(0)} 100% 60%)`);
+            g.addColorStop(1, "hsla(0, 0%, 100%, 0)");
+            ctx.fillStyle = g;
+            ctx.fillRect(rx, ry, rw, rh);
+          });
           break;
         }
         case "glyph": {

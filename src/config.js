@@ -58,12 +58,55 @@
       emptyLineXTolerancePx: 3,
     },
 
+    // Line-complete celebrations. "big" = Enter, "small" = soft wrap.
     celebrate: {
-      big: { burstMin: 22, burstMax: 36, ringMin: 50, ringMax: 80, wordChance: 1, doubleRingChance: 0.5 },
-      small: { burstMin: 8, burstMax: 14, ringMin: 26, ringMax: 40, wordChance: 0.25, doubleRingChance: 0.15 },
+      // Weighted pick per celebration; the same variant never plays twice in a row.
+      // Set a weight to 0 to disable a variant.
+      variants: {
+        big: { ringBing: 25, starburst: 25, wordPop: 20, confetti: 15, fireworks: 15 },
+        small: { ringBing: 40, starburst: 40, wordPop: 20 },
+      },
+      // Chance an Enter celebration is replaced by the jackpot.
+      jackpotChance: 0.02,
+      jackpotWords: ["YAY!!", "WOOHOO!", "JACKPOT!", "✨✨✨", "AMAZING!"],
+      big: {
+        burstMin: 22, burstMax: 36, ringMin: 50, ringMax: 80, wordChance: 0.7, doubleRingChance: 0.5,
+        confettiMin: 30, confettiMax: 45, fireworksMin: 2, fireworksMax: 3,
+      },
+      small: {
+        burstMin: 8, burstMax: 14, ringMin: 26, ringMax: 40, wordChance: 0.2, doubleRingChance: 0.15,
+        confettiMin: 12, confettiMax: 18, fireworksMin: 1, fireworksMax: 1,
+      },
       // Chance the colour palette changes after a celebration.
       paletteChangeChance: 0.35,
     },
+
+    // The palette also changes after a random number of typed characters in this range.
+    palette: { changeEveryCharsMin: 200, changeEveryCharsMax: 400 },
+
+    // Typing streak ("heat", 0..1): fast, sustained typing makes sparkles bigger and brighter
+    // (not more numerous, by default). Held-down keys don't count.
+    streak: {
+      fastMs: 180, // a char within this long of the previous one (~65+ wpm) adds gainFast
+      gainFast: 0.02, // ~50 fast chars to full heat
+      slowMs: 350, // within this long (~35+ wpm) adds gainSlow
+      gainSlow: 0.004, // ~250 chars of steady typing to full heat
+      graceMs: 600, // pauses shorter than this don't cool down
+      decayTauMs: 1500, // after the grace period, heat falls off exponentially
+      // At full heat:
+      sizeBoost: 0.3,
+      speedBoost: 0.2,
+      glowBoost: 0.35, // extra halo opacity on stars
+      countBoost: 0, // extra sparkles per keystroke (0 = keep density as tuned above)
+      maxAliveBoost: 0, // sparkle.maxAlive is raised by up to this much
+      celebrationBoost: 0.5, // celebrations get up to 50% more particles
+    },
+    // A held-down key auto-repeats; only this fraction of repeats sparkle.
+    repeatSparkleChance: 0.4,
+
+    // For previewing: set to a variant name ("ringBing", "starburst", "wordPop",
+    // "confetti", "fireworks", "jackpot") to play only that one. null = random.
+    debugForceVariant: null,
 
     words: ["yay!", "nice!", "woo!", "ding!", "bing!", "yes!", "ooh!", "✨", "🎉", "go go!", "sparkly!"],
     fonts: ["system-ui, sans-serif", "Georgia, serif", "ui-rounded, system-ui, sans-serif", "'Comic Sans MS', 'Chalkboard SE', cursive"],

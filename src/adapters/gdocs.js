@@ -6,7 +6,7 @@
 //  - The caret is a real DOM element `.kix-cursor-caret` in the top document.
 //
 // Emits:
-//  onType(kind, caret)              kind: "char" | "enter" | "delete"
+//  onType(kind, caret, { repeat })  kind: "char" | "enter" | "delete"; repeat = key held down
 //  onLineDone(how, caretBefore)     how:  "enter" | "wrap"
 // caret = { x, y, h } in viewport pixels. Never reads or stores typed text.
 (() => {
@@ -91,7 +91,7 @@
         requestAnimationFrame(() => {
           const after = readCaret();
           if (!after) return;
-          handlers.onType(kind, after);
+          handlers.onType(kind, after, { repeat: e.repeat });
 
           if (!before || kind === "delete") return;
           const h = after.h || 16;

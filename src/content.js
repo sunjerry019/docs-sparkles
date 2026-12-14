@@ -9,8 +9,8 @@
   const fx = new SPK.Effects(engine);
 
   SPK.attachGDocs({
-    onType(kind, caret) {
-      if (kind === "char") fx.sparkle(caret);
+    onType(kind, caret, info) {
+      if (kind === "char") fx.sparkle(caret, info);
       else if (kind === "delete" && SPK.config.deleteSparkles) fx.crumble(caret);
     },
     onLineDone(how, caret) {
