@@ -5,7 +5,7 @@
   if (SPK.Effects) return;
 
   const C = SPK.config;
-  const { rand, randInt, pick, chance, jitter, pickFresh } = SPK.random;
+  const { rand, randInt, pick, chance, jitter, pickFresh, weightedPick } = SPK.random;
   const TAU = Math.PI * 2;
 
   class Effects {
@@ -36,20 +36,30 @@
       SPK.log("palette →", C.palettes[this.paletteIndex].name);
     }
 
-    sparkle(x, y, caretHeight) {
+    // caret = { x, y, h }: sparkles start just outside the caret and drift away from the line.
+    sparkle(caret) {
       const S = C.sparkle;
-      const n = this.count(S.countMin, S.countMax);
-      const fullCircle = chance(S.fullCircleChance);
+      const up = S.emitFrom !== "below";
+      const dir = up ? -1 : 1;
+      const y = up ? caret.y - S.gapPx : caret.y + caret.h + S.gapPx;
+      const centre = dir * (Math.PI / 2); // straight up or straight down
+      const spread = chance(S.wideChance) ? S.spreadWide : S.spreadNarrow;
+      const size = weightedPick(S.counts);
+      const room = S.maxAlive - this.engine.countTag("sparkle");
+      const n = Math.min(room, this.count(size.min, size.max));
       for (let i = 0; i < n; i++) {
-        const angle = fullCircle ? rand(0, TAU) : rand(-Math.PI * 0.95, -Math.PI * 0.05);
+        // Spread angles evenly across the fan (with jitter) so a puff never bunches up.
+        const slot = n === 1 ? rand(-1, 1) : (i / (n - 1)) * 2 - 1;
+        const angle = centre + spread * Math.max(-1, Math.min(1, slot + rand(-0.3, 0.3)));
         const speed = rand(S.speedMin, S.speedMax);
         this.engine.spawn({
+          tag: "sparkle",
           type: pick(S.shapes),
-          x: x + rand(-2, 2),
-          y: y + rand(-caretHeight * 0.35, caretHeight * 0.35),
+          x: caret.x + rand(-S.spawnJitterX, S.spawnJitterX),
+          y: y + dir * rand(0, 3),
           vx: Math.cos(angle) * speed,
           vy: Math.sin(angle) * speed,
-          gravity: rand(S.gravityMin, S.gravityMax),
+          gravity: dir * rand(S.driftMin, S.driftMax),
           drag: 0.93,
           life: rand(S.lifeMin, S.lifeMax),
           size: rand(S.sizeMin, S.sizeMax),
@@ -62,16 +72,17 @@
       }
     }
 
-    crumble(x, y) {
+    // Backspace: a few dull bits drop from the bottom of the caret.
+    crumble(caret) {
       const n = this.count(2, 4);
       for (let i = 0; i < n; i++) {
         const [h] = pick(C.palettes[this.paletteIndex].colors);
         this.engine.spawn({
           type: chance(0.5) ? "dot" : "diamond",
-          x: x + rand(-3, 3),
-          y,
+          x: caret.x + rand(-3, 3),
+          y: caret.y + caret.h + 2,
           vx: rand(-30, 30),
-          vy: rand(-20, 30),
+          vy: rand(0, 30),
           gravity: rand(350, 500),
           drag: 0.97,
           life: rand(350, 600),

@@ -12,20 +12,35 @@
 
     // Per-keystroke sparkles.
     sparkle: {
-      countMin: 3,
-      countMax: 8,
+      // Keep the line you're typing clear: sparkles start just outside the caret
+      // and drift away from the text. "above" rises, "below" falls.
+      emitFrom: "above",
+      gapPx: 3,
+      // Per keystroke, pick one size of puff by weight: mostly tiny, sometimes a bigger one.
+      counts: [
+        { weight: 50, min: 1, max: 2 },
+        { weight: 35, min: 2, max: 3 },
+        { weight: 15, min: 4, max: 6 },
+      ],
+      // Never more than this many typing sparkles alive at once (fast typing thins out).
+      maxAlive: 18,
+      // Spawn spread along the line, px either side of the caret.
+      spawnJitterX: 8,
       speedMin: 40,
-      speedMax: 160,
-      gravityMin: 120,
-      gravityMax: 320,
+      speedMax: 120,
+      // Pulls away from the line (upward for "above", downward for "below"), px/s².
+      driftMin: 20,
+      driftMax: 90,
       lifeMin: 400,
-      lifeMax: 900,
+      lifeMax: 800,
       sizeMin: 2,
       sizeMax: 5,
       // Duplicates act as weights.
       shapes: ["star4", "star4", "star4", "dot", "diamond", "glyph"],
-      // Chance a sparkle sprays in every direction instead of mostly upward.
-      fullCircleChance: 0.2,
+      // Per keystroke: a narrow fountain or a wide fan (half-angle in radians).
+      spreadNarrow: 0.75,
+      spreadWide: 1.3,
+      wideChance: 0.5,
     },
 
     // Backspace / Delete: a few dull bits that drop.

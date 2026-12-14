@@ -10,9 +10,8 @@
 
   SPK.attachGDocs({
     onType(kind, caret) {
-      const y = caret.y + caret.h / 2;
-      if (kind === "char") fx.sparkle(caret.x, y, caret.h);
-      else if (kind === "delete" && SPK.config.deleteSparkles) fx.crumble(caret.x, y);
+      if (kind === "char") fx.sparkle(caret);
+      else if (kind === "delete" && SPK.config.deleteSparkles) fx.crumble(caret);
     },
     onLineDone(how, caret) {
       // Celebrate where the finished line ended, not where the new one starts.

@@ -31,8 +31,9 @@
   let caretEl = null;
   let lastCaret = null;
 
-  // TODO(verify): with collaborators present there are several carets. Unverified guess:
-  // collaborator carets carry a visible name flag, ours doesn't.
+  // With collaborators present there are several carets: collaborator carets carry a
+  // visible name flag, ours doesn't. Checked with a second window (2026-12-14): sparkles
+  // followed only our own caret.
   function pickOwnCaret() {
     const visible = [...document.querySelectorAll(CARET_SELECTOR)].filter((el) => el.getBoundingClientRect().height > 0);
     if (visible.length <= 1) return visible[0] || null;

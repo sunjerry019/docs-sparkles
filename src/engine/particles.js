@@ -7,6 +7,7 @@
   const TAU = Math.PI * 2;
 
   const DEFAULTS = {
+    tag: "", // optional group name, for countTag()
     type: "dot", // dot | star4 | diamond | glyph | ring | flash | text
     x: 0,
     y: 0,
@@ -99,6 +100,12 @@
         requestAnimationFrame(this.frame);
       }
       return p;
+    }
+
+    countTag(tag) {
+      let n = 0;
+      for (const p of this.live) if (p.tag === tag) n++;
+      return n;
     }
 
     clear() {
