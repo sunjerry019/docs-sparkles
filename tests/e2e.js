@@ -129,7 +129,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
       return { added, removed };
     });
     const site = registered.added.find((r) => r.id === "site:https://sharelatex.example.org");
-    check(site && site.matches[0] === "https://sharelatex.example.org/project/*" && site.js.includes("src/adapters/overleaf.js"),
+    check(site && site.matches[0] === "https://sharelatex.example.org/project/*" && site.js.some((f) => f.endsWith("src/adapters/overleaf.js")),
       `a site gets a registered content script: ${JSON.stringify(registered.added)}`);
     check(registered.removed.length === 0, "removing the site unregisters it");
     await opt.fill("#siteInput", "docs.google.com");
@@ -217,6 +217,20 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     await wait(300);
     check(!olLogs.slice(mark).some((l) => l.includes("enter") || l.includes("celebrate")), "keys outside the editor (e.g. a search box) are ignored");
     await ol.close();
+
+    // A script registered from the settings page (as "Add" does) must actually run. Uses a
+    // path on overleaf.com that the manifest doesn't cover, so only the registration can inject.
+    await opt.evaluate((js) => chrome.scripting.registerContentScripts([
+      { id: "e2e-registered", matches: ["https://www.overleaf.com/registered/*"], js, runAt: "document_idle" },
+    ]), await opt.evaluate(() => [...SPK.sites.JS]));
+    const reg = await ctx.newPage();
+    const regLogs = [];
+    reg.on("console", (m) => m.text().includes("[sparkles]") && regLogs.push(m.text()));
+    await reg.goto("https://www.overleaf.com/registered/fake");
+    await wait(800);
+    check(regLogs.some((l) => l.includes("listening for Overleaf editor keys")), "a script registered from the settings page runs on the page");
+    await opt.evaluate(() => chrome.scripting.unregisterContentScripts({ ids: ["e2e-registered"] }));
+    await reg.close();
 
     await pop.uncheck('[data-setting="enabled"]', { force: true });
     await wait(500);

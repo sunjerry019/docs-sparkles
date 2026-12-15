@@ -17,16 +17,18 @@
   const BUILT_IN_HOSTS = ["docs.google.com", "www.overleaf.com", "overleaf.com"];
   const ID_PREFIX = "site:";
 
-  // Same files, same order, as the Overleaf entry in manifest.json.
+  // Same files, same order, as the Overleaf entry in manifest.json. The leading "/" matters:
+  // Firefox resolves these paths against the page that registers them, so from the settings
+  // page (options/) "src/x.js" would become "options/src/x.js" and silently load nothing.
   const JS = [
-    "src/config.js",
-    "src/settings.js",
-    "src/engine/random.js",
-    "src/engine/particles.js",
-    "src/engine/effects.js",
-    "src/adapters/line-detector.js",
-    "src/adapters/overleaf.js",
-    "src/content.js",
+    "/src/config.js",
+    "/src/settings.js",
+    "/src/engine/random.js",
+    "/src/engine/particles.js",
+    "/src/engine/effects.js",
+    "/src/adapters/line-detector.js",
+    "/src/adapters/overleaf.js",
+    "/src/content.js",
   ];
 
   // "sharelatex.tum.de", "https://sharelatex.tum.de/project/abc" -> { origin, pattern, host }

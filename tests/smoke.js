@@ -178,7 +178,8 @@ for (const reducedMotion of [false, true]) {
 
   const manifest = JSON.parse(fs.readFileSync(path.join(root, "manifest.json"), "utf8"));
   const overleafEntry = manifest.content_scripts.find((c) => c.matches.some((m) => m.includes("overleaf.com")));
-  check(JSON.stringify([...JS]) === JSON.stringify(overleafEntry.js), "sites.js JS list differs from the manifest's Overleaf entry");
+  check(JS.every((f) => f.startsWith("/")), "sites.js JS paths must start with / (Firefox resolves them against the calling page)");
+  check(JSON.stringify(JS.map((f) => f.slice(1))) === JSON.stringify(overleafEntry.js), "sites.js JS list differs from the manifest's Overleaf entry");
 }
 
 if (failures.length) {

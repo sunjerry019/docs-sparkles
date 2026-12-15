@@ -57,7 +57,7 @@ Self-hosted Overleaf (e.g. a university's ShareLaTeX/Overleaf) runs on domains t
 
 Already-open project tabs need a reload after adding a server.
 
-**Keep `sites.JS` identical to the Overleaf entry in `manifest.json`.** `npm test` checks this.
+**Keep `sites.JS` identical to the Overleaf entry in `manifest.json`, but with a leading `/` on every path.** `npm test` checks both. Firefox resolves registered script paths against the page that calls `registerContentScripts`: from the settings page (`options/`), `src/config.js` becomes `options/src/config.js` and nothing loads, with no error. Found on sharelatex.tum.de, 2026-12-15.
 
 **Not yet verified on a real server:**
 - the permission prompt and registration in Firefox
