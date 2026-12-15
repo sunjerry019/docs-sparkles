@@ -98,6 +98,7 @@ Permissions:
 The manifest also lists background.service_worker for Chrome; Firefox ignores it, which is the one expected lint warning (BACKGROUND_SERVICE_WORKER_IGNORED).
 
 How to test:
+No test account is included: Google Docs and Overleaf are both free to sign up for, and any account works. The add-on doesn't touch account data.
 - Without an account: open the add-on's settings page (toolbar icon → All settings…) and use the preview buttons.
 - Google Docs: open any document and type; press Enter at the end of a line for a celebration.
 - Overleaf: open any project on overleaf.com (free account), type in the editor, and press Ctrl/Cmd+S to recompile; a successful compile celebrates over the PDF.
