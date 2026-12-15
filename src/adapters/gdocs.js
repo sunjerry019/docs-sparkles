@@ -5,27 +5,15 @@
 //    (src="javascript:undefined"); its key events do NOT reach the top document.
 //  - The caret is a real DOM element `.kix-cursor-caret` in the top document.
 //
-// Emits:
-//  onType(kind, caret, { repeat })  kind: "char" | "enter" | "delete"; repeat = key held down
-//  onLineDone(how, caretBefore)     how:  "enter" | "wrap"
-// caret = { x, y, h } in viewport pixels. Never reads or stores typed text.
+// Supplies key capture, the caret and the scroll container; line detection lives in
+// line-detector.js. Never reads or stores typed text.
 (() => {
   const SPK = globalThis.SPK;
-  if (SPK.attachGDocs) return;
+  SPK.adapters = SPK.adapters || {};
+  if (SPK.adapters.gdocs) return;
 
-  const C = SPK.config;
   const IFRAME_SELECTOR = ".docs-texteventtarget-iframe";
   const CARET_SELECTOR = ".kix-cursor-caret";
-
-  function classify(e) {
-    if (e.isComposing || e.key === "Dead" || e.key === "Process") return null;
-    // Option/Alt types real characters on macOS (and AltGr elsewhere), so only Meta and plain Ctrl are shortcuts.
-    if (e.metaKey || (e.ctrlKey && !e.altKey)) return null;
-    if (e.key === "Enter") return "enter";
-    if (e.key === "Backspace" || e.key === "Delete") return "delete";
-    if ([...e.key].length === 1) return "char";
-    return null;
-  }
 
   // --- Caret ---------------------------------------------------------------
   let caretEl = null;
@@ -57,74 +45,11 @@
     return lastCaret;
   }
 
-  // --- Scroll tracking ------------------------------------------------------
-  // Docs scrolls an inner container, not the window. Remember whichever element scrolled
-  // last so caret movement can be measured in document space, not viewport space.
-  let scrollEl = null;
-  document.addEventListener(
-    "scroll",
-    (e) => {
-      scrollEl = e.target === document ? document.scrollingElement : e.target;
-    },
-    { capture: true, passive: true }
-  );
-  const scrollTop = () => {
-    if (!scrollEl) scrollEl = document.querySelector(".kix-appview-editor") || document.scrollingElement;
-    return scrollEl ? scrollEl.scrollTop : 0;
-  };
+  // Docs scrolls an inner container, not the window.
+  const scrollTop = SPK.trackScroll(() => document.querySelector(".kix-appview-editor"));
 
   function attachGDocs(handlers) {
-    let lastEnterAt = 0;
-    let lastWrapAt = 0;
-    let loggedTiming = false;
-
-    function onKeydown(e) {
-      const kind = classify(e);
-      if (!kind) return;
-
-      // Sample "before" now: our capture listener runs before Docs handles the key.
-      const before = readCaret();
-      const beforeScroll = scrollTop();
-
-      // Docs moves the caret after processing the key; read it a couple of frames later.
-      requestAnimationFrame(() =>
-        requestAnimationFrame(() => {
-          const after = readCaret();
-          if (!after) return;
-          handlers.onType(kind, after, { repeat: e.repeat });
-
-          if (!before || kind === "delete") return;
-          const h = after.h || 16;
-          const dy = after.y + scrollTop() - (before.y + beforeScroll);
-          const dx = after.x - before.x;
-          const movedDown = dy > C.lineDone.minDropRatio * h;
-          const now = performance.now();
-
-          if (C.debug && !loggedTiming) {
-            loggedTiming = true;
-            SPK.log("timing check (before should differ from after for a char):", { before, after });
-          }
-
-          if (kind === "enter") {
-            const emptyLine = Math.abs(dx) <= C.lineDone.emptyLineXTolerancePx;
-            const ok = movedDown && !emptyLine && !e.repeat && now - lastEnterAt > C.lineDone.enterCooldownMs;
-            SPK.log("enter", { dx: Math.round(dx), dy: Math.round(dy), h: Math.round(h), movedDown, emptyLine, repeat: e.repeat, celebrate: ok });
-            if (ok) {
-              lastEnterAt = now;
-              handlers.onLineDone("enter", before);
-            }
-          } else if (kind === "char" && movedDown) {
-            const jumpedLeft = dx < -C.lineDone.wrapMinLeftJumpRatio * h;
-            const ok = jumpedLeft && now - lastWrapAt > C.lineDone.wrapCooldownMs;
-            SPK.log("wrap?", { dx: Math.round(dx), dy: Math.round(dy), h: Math.round(h), jumpedLeft, celebrate: ok });
-            if (ok) {
-              lastWrapAt = now;
-              handlers.onLineDone("wrap", before);
-            }
-          }
-        })
-      );
-    }
+    const onKeydown = SPK.createLineDetector({ readCaret, scrollTop, handlers });
 
     // --- Attach to the hidden text-event iframe -------------------------------
     let attachedIframe = null;
@@ -174,5 +99,5 @@
     }, 5000);
   }
 
-  SPK.attachGDocs = attachGDocs;
+  SPK.adapters.gdocs = attachGDocs;
 })();

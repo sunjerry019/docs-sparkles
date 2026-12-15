@@ -10,6 +10,11 @@
     "build": "web-ext build --overwrite-dest --ignore-files \".agent\" \".agent/**\" docs \"docs/**\" logs \"logs/**\" tests \"tests/**\" playground \"playground/**\" package.json package-lock.json"
   },
   "devDependencies": {
+    "@codemirror/autocomplete": "^6.20.4",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.3",
+    "codemirror": "^6.0.2",
+    "esbuild": "^0.28.2",
     "playwright": "^1.66.0",
     "web-ext": "^10.10.0"
   }

@@ -1,4 +1,6 @@
-// Wires the Google Docs adapter to the effects. Loaded last.
+// Wires the site's adapter to the effects. Loaded last.
+// Each content-script entry loads exactly one adapter: Google Docs gets gdocs.js; overleaf.com
+// and the user's own Overleaf domains get overleaf.js.
 // Waits for the user's settings before drawing anything, so "off" really means off.
 (async () => {
   if (window !== window.top) return;
@@ -26,7 +28,10 @@
     SPK.log("settings updated", s);
   });
 
-  SPK.attachGDocs({
+  const attach = location.hostname === "docs.google.com" ? SPK.adapters.gdocs : SPK.adapters.overleaf;
+  if (!attach) return SPK.log("no adapter for", location.hostname);
+
+  attach({
     onType(kind, caret, info) {
       if (!C.enabled) return;
       if (kind === "char") effects().sparkle(caret, info);

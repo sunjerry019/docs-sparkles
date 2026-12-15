@@ -7,8 +7,9 @@
 // Covers: the settings page and popup render and save; settings survive a reload and reset;
 // the real content scripts run on a fake Google Docs page (served via request routing, so no
 // Google login is needed): typing creates the overlay, Enter celebrates, and switching the
-// extension off from the popup stops it live. It does NOT cover the real Google Docs DOM
-// (see docs/google-docs.md) or Firefox.
+// extension off from the popup stops it live. The Overleaf adapter runs against a real
+// CodeMirror 6 editor (bundled from node_modules with esbuild) served at an overleaf.com
+// project URL. It does NOT cover the real Google Docs or Overleaf DOM, or Firefox.
 const { chromium } = require("playwright");
 const crypto = require("crypto");
 const fs = require("fs");
@@ -37,6 +38,31 @@ const FAKE_DOC = `<!DOCTYPE html><html><body style="margin:0;font:16px Arial">
     else if (e.key.length === 1) c.style.left = parseInt(c.style.left) + 8 + "px";
   });
 </script></body></html>`;
+
+// A real CodeMirror 6 editor, like Overleaf's: basicSetup draws its own caret
+// (.cm-cursor-primary), lines wrap, and a multi-line completion stands in for LaTeX snippets.
+function codemirrorBundle() {
+  const entry = `
+    import { EditorView, basicSetup } from "codemirror";
+    import { autocompletion, completeFromList } from "@codemirror/autocomplete";
+    new EditorView({
+      doc: "",
+      extensions: [
+        basicSetup,
+        EditorView.lineWrapping,
+        // Like Overleaf's \\begin{…} snippets, accepting this inserts a line break.
+        autocompletion({ override: [completeFromList([{ label: "sparkleenv", apply: "sparkleenv\\n  inside" }])] }),
+      ],
+      parent: document.getElementById("editor"),
+    });`;
+  return require("esbuild").buildSync({ stdin: { contents: entry, resolveDir: EXT }, bundle: true, write: false, format: "iife" })
+    .outputFiles[0].text;
+}
+const FAKE_OVERLEAF = `<!DOCTYPE html><html><body style="margin:0;font:16px Arial">
+<input id="search" placeholder="Search" style="margin:8px">
+<div id="editor" style="width:420px;height:600px;margin:40px 100px;border:1px solid #ccc"></div>
+<style>#editor .cm-editor { height: 100%; }</style>
+<script src="/cm-bundle.js"></script></body></html>`;
 
 const failures = [];
 const check = (ok, msg) => {
@@ -114,9 +140,64 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     await wait(300);
     check(logs.some((l) => l.includes("celebrate big")), "Enter at the end of a line celebrates");
 
+    // --- Content scripts on a real CodeMirror 6 editor (Overleaf adapter) -------
+    const bundle = codemirrorBundle();
+    await ctx.route("https://www.overleaf.com/**", (r) =>
+      r.request().url().endsWith("/cm-bundle.js")
+        ? r.fulfill({ contentType: "text/javascript", body: bundle })
+        : r.fulfill({ contentType: "text/html", body: FAKE_OVERLEAF })
+    );
+    const ol = await ctx.newPage();
+    watch(ol, "overleaf");
+    const olLogs = [];
+    ol.on("console", (m) => m.text().includes("[sparkles]") && olLogs.push(m.text()));
+    await ol.goto("https://www.overleaf.com/project/fake");
+    await wait(800);
+    check(olLogs.some((l) => l.includes("listening for Overleaf editor keys")), "Overleaf adapter starts on a project page");
+
+    await ol.click(".cm-content");
+    await ol.keyboard.type("\\section{Intro}", { delay: 40 });
+    await wait(100);
+    check(await ol.evaluate(() => !!document.querySelector("canvas[data-sparkles]")), "typing in CodeMirror creates the overlay canvas");
+    check(olLogs.some((l) => l.includes("caret source: cursor element")), "caret is read from CodeMirror's drawn cursor");
+    await ol.keyboard.press("Enter");
+    await wait(300);
+    check(olLogs.some((l) => l.includes("celebrate big")), "Enter after text celebrates in CodeMirror");
+
+    await wait(1700); // past the Enter cooldown, so a miss below is the empty-line rule
+    let mark = olLogs.length;
+    await ol.keyboard.press("Enter");
+    await wait(300);
+    check(olLogs.slice(mark).some((l) => l.includes("enter") && l.includes("emptyLine: true")) &&
+      !olLogs.slice(mark).some((l) => l.includes("celebrate")), "Enter on an empty line does not celebrate");
+
+    await ol.keyboard.type("a long sentence that keeps going until CodeMirror has to wrap it onto the next line", { delay: 15 });
+    await wait(300);
+    check(olLogs.some((l) => l.includes("celebrate small")), "a soft-wrapped line celebrates (small)");
+
+    await ol.keyboard.press("Enter");
+    await wait(1700);
+    await ol.keyboard.type("sparkle", { delay: 40 });
+    await wait(300);
+    const tooltip = await ol.evaluate(() => !!document.querySelector(".cm-tooltip-autocomplete"));
+    mark = olLogs.length;
+    await ol.keyboard.press("Enter");
+    await wait(300);
+    const caretMovedDown = olLogs.slice(mark).some((l) => l.includes("movedDown: true"));
+    check(tooltip && caretMovedDown && !olLogs.slice(mark).some((l) => l.includes("celebrate")),
+      "Enter that accepts a multi-line autocomplete snippet does not celebrate");
+
+    mark = olLogs.length;
+    await ol.click("#search");
+    await ol.keyboard.type("find me", { delay: 30 });
+    await ol.keyboard.press("Enter");
+    await wait(300);
+    check(!olLogs.slice(mark).some((l) => l.includes("enter") || l.includes("celebrate")), "keys outside the editor (e.g. a search box) are ignored");
+    await ol.close();
+
     await pop.uncheck('[data-setting="enabled"]', { force: true });
     await wait(500);
-    const mark = logs.length;
+    mark = logs.length;
     await frame.locator("#t").focus();
     await doc.keyboard.type("abc", { delay: 60 });
     await doc.keyboard.press("Enter");

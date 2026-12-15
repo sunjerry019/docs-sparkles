@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Sparkles – typing confetti",
   "version": "0.1.0",
-  "description": "Sparkles while you type in Google Docs, and a little celebration when you finish a line.",
+  "description": "Sparkles while you type in Google Docs and Overleaf, and a little celebration when you finish a line.",
   "icons": {
     "48": "icons/icon-48.png",
     "96": "icons/icon-96.png",
@@ -26,7 +26,8 @@
     "storage"
   ],
   "host_permissions": [
-    "https://docs.google.com/document/*"
+    "https://docs.google.com/document/*",
+    "https://www.overleaf.com/project/*"
   ],
   "content_scripts": [
     {
@@ -39,7 +40,24 @@
         "src/engine/random.js",
         "src/engine/particles.js",
         "src/engine/effects.js",
+        "src/adapters/line-detector.js",
         "src/adapters/gdocs.js",
+        "src/content.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://www.overleaf.com/project/*"
+      ],
+      "js": [
+        "src/config.js",
+        "src/settings.js",
+        "src/engine/random.js",
+        "src/engine/particles.js",
+        "src/engine/effects.js",
+        "src/adapters/line-detector.js",
+        "src/adapters/overleaf.js",
         "src/content.js"
       ],
       "run_at": "document_idle"
