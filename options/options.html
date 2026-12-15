@@ -11,7 +11,7 @@
     <header class="top">
       <div>
         <h1>Sparkles</h1>
-        <p class="sub">Sparkles while you type in Google Docs, and a little celebration when you finish a line.</p>
+        <p class="sub">Sparkles while you type in Google Docs and Overleaf, and a little celebration when you finish a line.</p>
       </div>
       <label class="switch">
         <input type="checkbox" data-setting="enabled">
@@ -73,6 +73,18 @@
         </div>
       </section>
 
+      <section class="card sites" id="sites">
+        <h2>Your own Overleaf server</h2>
+        <p class="muted">Google Docs and overleaf.com work straight away. If your university or company runs its own Overleaf, add its address here. Your browser will ask to let Sparkles run on that site.</p>
+        <div class="row">
+          <input type="text" id="siteInput" placeholder="sharelatex.example.org" aria-label="Overleaf server address" spellcheck="false" autocapitalize="off">
+          <button type="button" id="siteAdd">Add</button>
+        </div>
+        <p class="site-msg" id="siteMsg" role="status" aria-live="polite"></p>
+        <ul class="site-list" id="siteList"></ul>
+        <p class="muted small" id="siteHint" hidden>Reload any project already open on that site to start the sparkles.</p>
+      </section>
+
       <section class="card">
         <h2>Privacy</h2>
         <p class="muted">Sparkles never reads, stores or sends what you type. It only notices that a key was pressed and where the cursor is. It collects no data. These settings are saved in your browser (and synced if you use browser sync).</p>
@@ -93,7 +105,9 @@
   <script src="../src/engine/random.js"></script>
   <script src="../src/engine/particles.js"></script>
   <script src="../src/engine/effects.js"></script>
+  <script src="../src/sites.js"></script>
   <script src="settings-ui.js"></script>
+  <script src="sites-ui.js"></script>
   <script src="options.js"></script>
 </body>
 </html>

@@ -2,7 +2,7 @@
 
 *Sparkles – typing confetti*. An unofficial add-on, not made by or affiliated with Google.
 
-A browser extension that adds a little joy to writing in Google Docs:
+A browser extension that adds a little joy to writing in Google Docs and Overleaf:
 
 - **Sparkles while you type.** A few small sparkles rise from your cursor with each key you press. They float up and away from the line, so they don't cover what you just wrote.
 - **A silent "bing, yay!" when you finish a line.** Press Enter at the end of a line, or let a line wrap on its own, and you get a small celebration: a ring, a star burst, confetti, fireworks or a word like "nice!".
@@ -14,7 +14,7 @@ There is no sound.
 
 Sparkles never reads, stores or sends what you type. It only notices *that* a key was pressed (a character, Enter or Backspace) and where your cursor is on screen. It collects no data and makes no network requests. Your settings are saved in your browser, and synced if you use browser sync.
 
-It only runs on Google Docs documents (`https://docs.google.com/document/*`).
+It only runs on Google Docs documents (`https://docs.google.com/document/*`), Overleaf projects (`https://www.overleaf.com/project/*`), and any Overleaf server you add yourself in the settings.
 
 ## Install
 
@@ -35,13 +35,14 @@ Requires Firefox 140 or later.
 1. Download or clone this repository.
 2. Go to `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and pick the repository folder.
 
-Chrome may show a warning about `browser_specific_settings`. That entry is for Firefox and can be ignored. Chrome support has only been tested against a simulated Google Docs page so far, so please open an issue if something doesn't work.
+Chrome may show a warning about `browser_specific_settings`. That entry is for Firefox and can be ignored. Chrome support has only been tested against a simulated Google Docs page and a standalone CodeMirror editor so far, so please open an issue if something doesn't work.
 
 ## Settings
 
 Click the Sparkles icon in the toolbar to switch it on or off and change the amount of sparkles. **All settings…** opens the full settings page, where you can:
 
 - choose whether Enter, line wraps or both celebrate
+- add your own Overleaf server (for example a university's), which your browser will ask you to allow
 - turn off the popup words, the typing streak, the jackpot or the crumbs that fall when you delete
 - make sparkles fall below the line instead of rising above it
 - pick one colour palette instead of changing now and then
@@ -51,8 +52,9 @@ Changes apply straight away in open Docs tabs. If your system is set to reduce m
 
 ## Known limitations
 
-- Google Docs only, for now. Support for Overleaf is planned.
-- Sparkles depends on how Google Docs builds its page. If Google changes that, it may stop working until it's updated.
+- Google Docs and Overleaf only, for now.
+- Sparkles depends on how Google Docs and Overleaf build their pages. If either changes, it may stop working until it's updated.
+- Very old self-hosted Overleaf servers that still use the Ace editor aren't supported.
 
 ## Development
 
@@ -60,7 +62,8 @@ The extension is plain JavaScript with no dependencies and no build step. The do
 
 - [docs/README.md](docs/README.md): how it fits together, and where to change what
 - [docs/tuning.md](docs/tuning.md): every setting in `src/config.js`
-- [docs/google-docs.md](docs/google-docs.md): how keystrokes and the cursor are read from Google Docs, and what to do when it breaks
+- [docs/google-docs.md](docs/google-docs.md): how keystrokes and the cursor are read from Google Docs, how a finished line is detected, and what to do when it breaks
+- [docs/overleaf.md](docs/overleaf.md): the Overleaf adapter and custom Overleaf servers
 - [docs/development.md](docs/development.md): loading, testing, the effects playground and packaging
 
 Quick commands (after `npm install`, which installs the dev tools only):
@@ -72,7 +75,7 @@ npm run lint       # Mozilla's add-on linter
 npm run build      # packaged add-on zip in web-ext-artifacts/
 ```
 
-To preview every effect without Google Docs, open `playground/index.html` in a browser.
+To preview every effect without Google Docs or Overleaf, open `playground/index.html` in a browser.
 
 ## License
 

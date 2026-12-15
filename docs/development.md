@@ -66,12 +66,14 @@ src/content.js  ← SPK.settings.load() / onChange()
 
 `chrome://extensions` → Developer mode → **Load unpacked** → this folder. Chrome ignores `browser_specific_settings` with a harmless warning. The extension APIs are reached via `globalThis.browser ?? globalThis.chrome`.
 
-`npm run test:e2e` exercises the unpacked extension in headless Chromium against a **fake** Docs page. It has **not** been tried on real Google Docs in Chrome.
+`npm run test:e2e` exercises the unpacked extension in headless Chromium against a **fake** Docs page and a real CodeMirror 6 editor. It has **not** been tried on real Google Docs or Overleaf in Chrome.
+
+`manifest.json` lists both `background.scripts` (used by Firefox) and `background.service_worker` (used by Chrome). Each browser ignores the other's key; `background.js` loads `sites.js` with `importScripts` when it runs as a service worker.
 
 ## Tests and lint
 
 ```
-npm install                 # once: web-ext and Playwright (dev tooling only)
+npm install                 # once: web-ext, Playwright, CodeMirror + esbuild (dev tooling only)
 npm test                    # tests/smoke.js: engine + effects + settings, in Node
 npm run test:e2e            # tests/e2e.js: the real extension in headless Chromium
 npm run lint                # Mozilla's add-on linter
@@ -82,9 +84,11 @@ npm run lint                # Mozilla's add-on linter
 - the settings page and popup render and save
 - only overrides are stored, and settings survive a reload and a reset
 - on a fake Docs page served by request routing (no Google login needed), the content scripts attach, typing creates the overlay, and Enter celebrates
+- the background worker runs; a custom Overleaf server gets a registered content script, and removing it unregisters it (the browser's permission prompt itself can't be clicked from a test)
+- on a real CodeMirror 6 editor (bundled from `node_modules` with esbuild and served at an overleaf.com project URL): the caret comes from the drawn cursor, Enter after text celebrates, Enter on an empty line doesn't, a soft wrap celebrates, an Enter that accepts a multi-line autocomplete snippet doesn't, and keys in a search box are ignored
 - switching off in the popup stops a Docs tab live
 
-Lint should show 0 errors and 0 warnings. Mozilla's linter requires `data_collection_permissions` (set to `"none"`), which needs Firefox 140 on desktop and 142 on Android. That's why `strict_min_version` is `140.0` and `gecko_android.strict_min_version` is `142.0`.
+Lint should show 0 errors and **1 expected warning**: `BACKGROUND_SERVICE_WORKER_IGNORED`, because Firefox ignores the Chrome-only `background.service_worker` key. Mozilla's linter requires `data_collection_permissions` (set to `"none"`), which needs Firefox 140 on desktop and 142 on Android. That's why `strict_min_version` is `140.0` and `gecko_android.strict_min_version` is `142.0`.
 
 The add-on ID in `browser_specific_settings.gecko.id` ties updates to the Mozilla Add-ons listing. **Never change it.**
 
@@ -167,9 +171,16 @@ It catches runtime errors, not visual quality: judge that in the playground or a
 
 ### Support another site
 
-Write `src/adapters/<site>.js` exposing `SPK.attach<Site>(handlers)` that calls:
+Write `src/adapters/<site>.js` that sets `SPK.adapters.<site> = (handlers) => { … }`. Use `overleaf.js` as the template; it supplies only three things to the shared line detector:
 
-- `handlers.onType(kind, caret)`, where `kind` is `"char"`, `"enter"` or `"delete"`
-- `handlers.onLineDone(how, caret)`, where `how` is `"enter"` or `"wrap"`
+- `readCaret()`: returns `{ x, y, h }` in viewport px, or `null`
+- `scrollTop`: from `SPK.trackScroll(() => <the editor's scroll container>)`
+- key capture: a capturing `keydown` listener that passes the editor's key events to the function returned by `SPK.createLineDetector({ readCaret, scrollTop, handlers, isEnterAllowed? })`
 
-`caret` is `{ x, y, h }` in viewport px. Then add a `content_scripts` entry in `manifest.json` for the site's URL, and in `content.js` call the right adapter. The engine and effects need no changes.
+Then:
+
+1. Add a `content_scripts` entry in `manifest.json` for the site's URL: the shared files, then your adapter, then `src/content.js`. The URL also goes in `host_permissions`.
+2. In `content.js`, pick your adapter for that host.
+3. The engine and effects need no changes.
+
+If the site can be self-hosted like Overleaf, `src/sites.js` registers the same file list on the user's own servers. Keep its `JS` list identical to the manifest's Overleaf entry; `npm test` checks that.

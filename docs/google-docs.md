@@ -1,6 +1,6 @@
 # How the Google Docs adapter works
 
-All Google Docs-specific code is in [`src/adapters/gdocs.js`](../src/adapters/gdocs.js). If Google changes Docs and the extension stops reacting, this is the only file that should need fixing.
+All Google Docs-specific code is in [`src/adapters/gdocs.js`](../src/adapters/gdocs.js). If Google changes Docs and the extension stops reacting, this is the only file that should need fixing. The line detection described below is shared with Overleaf and lives in [`src/adapters/line-detector.js`](../src/adapters/line-detector.js); see also [overleaf.md](overleaf.md).
 
 ## Why it isn't straightforward
 
@@ -16,7 +16,7 @@ Both were confirmed in Firefox Developer Edition on 2026-12-14. Chrome has not b
 - The content script runs only in the top frame. It finds the iframe with a `MutationObserver`; once attached, the observer is disconnected.
 - It adds a capturing `keydown` listener to `iframe.contentDocument`, and re-adds it if the iframe's document reloads.
 - A 5-second interval checks whether the iframe element was replaced and, if so, attaches again.
-- `classify(e)` maps a key to `"char"`, `"enter"`, `"delete"`, or `null` (ignored):
+- `classify(e)` (in `line-detector.js`) maps a key to `"char"`, `"enter"`, `"delete"`, or `null` (ignored):
   - Ignored: IME composition, dead keys, Cmd/Meta shortcuts, Ctrl shortcuts, arrows, Tab and other named keys.
   - **Option/Alt is not treated as a shortcut**, because it types real characters on macOS (e.g. `@`, brackets, umlauts). Ctrl+Alt (AltGr on Windows) also types characters.
   - `[...e.key].length === 1` counts emoji (two UTF-16 units) as one character.
@@ -31,7 +31,7 @@ The listener never calls `preventDefault`, so Docs behaves exactly as without th
 
 ## Line detection
 
-For each relevant key, `onKeydown`:
+For each relevant key, the `onKeydown` built by `SPK.createLineDetector()` in `line-detector.js`:
 
 1. Reads the caret **before** Docs handles the key. Our listener is a capturing one, so it runs first. It also records the scroll position.
 2. Waits two animation frames for Docs to move the caret, then reads it **after**.
@@ -44,19 +44,19 @@ Decisions:
 
 | Key | Celebrates when | Why the extra conditions |
 |---|---|---|
-| Enter | `dy > minDropRatio·h` **and** `|dx| > emptyLineXTolerancePx` **and** not key-repeat **and** cooldown passed | `dy` rules out Enter in menus or on an empty bullet (which leaves the list: the cursor moves left, not down). `dx` rules out empty lines. Repeat rules out holding Enter. |
+| Enter | `dy > minDropRatio·h` **and** `|dx| > emptyLineXTolerancePx` **and** not key-repeat **and** cooldown passed **and** the adapter allows it (Overleaf: no autocomplete list open) | `dy` rules out Enter in menus or on an empty bullet (which leaves the list: the cursor moves left, not down). `dx` rules out empty lines. Repeat rules out holding Enter. |
 | Character | `dy > minDropRatio·h` **and** `dx < −wrapMinLeftJumpRatio·h` **and** cooldown passed | A soft wrap moves the cursor down *and* back to the left margin. |
 
 The celebration plays at the **before** position, i.e. where the finished line ended.
 
-**Scroll correction:** Docs scrolls an inner container (`.kix-appview-editor`), not the window. A capturing `scroll` listener remembers whichever element scrolled last, and its `scrollTop` is added to the caret's `y`. That way, scrolling between keystrokes, or Docs auto-scrolling at the bottom of the window, isn't mistaken for a line change.
+**Scroll correction:** Docs scrolls an inner container (`.kix-appview-editor`), not the window. A capturing `scroll` listener (`SPK.trackScroll` in `line-detector.js`) remembers whichever element scrolled last, and its `scrollTop` is added to the caret's `y`. That way, scrolling between keystrokes, or Docs auto-scrolling at the bottom of the window, isn't mistaken for a line change.
 
 ### Reading the debug log
 
 With debug logging on (Settings → Advanced, or `config.debug = true`), every Enter and every possible wrap prints a line like:
 
 ```
-[sparkles] enter { dx: -129, dy: 22, h: 19, movedDown: true, emptyLine: false, repeat: false, celebrate: true }
+[sparkles] enter { dx: -129, dy: 22, h: 19, movedDown: true, emptyLine: false, repeat: false, enterAllowed: true, celebrate: true }
 [sparkles] wrap? { dx: -538, dy: 23, h: 19, jumpedLeft: true, celebrate: true }
 ```
 
@@ -78,5 +78,5 @@ Open a Doc, open the console (Cmd+Opt+K in Firefox), filter `[sparkles`.
 | Effects appear in the wrong place, or not at all | The caret selector changed | Find the blinking cursor element in the inspector. Update `CARET_SELECTOR` (and `.kix-cursor` / `.kix-cursor-name` in `pickOwnCaret`). |
 | Sparkles follow a collaborator's cursor | The own-cursor heuristic broke | Compare our caret's and a collaborator's DOM in a second window and update `pickOwnCaret()`. |
 | Enter never celebrates, `dy ≈ 0` | Docs moves the caret during keydown | Use the caret saved from the previous keystroke as "before" instead of sampling at keydown. |
-| Wrong celebrations after scrolling | Scroll container changed | Find the scrolling ancestor of the caret and use it in `scrollTop()`. |
+| Wrong celebrations after scrolling | Scroll container changed | Find the scrolling ancestor of the caret and pass it to `SPK.trackScroll()` in `gdocs.js`. |
 | Nothing at all, no `[sparkles` lines | URL pattern or permission | Check `matches` in `manifest.json`. In Firefox, make sure the add-on is allowed on docs.google.com (puzzle-piece menu). |

@@ -120,6 +120,10 @@ Before the first AMO upload:
 Decided 2026-12-14. Order: finish steps 5–7 for Google Docs and publish, then Overleaf, then (optionally) Monaco, then desktop VS Code as a separate project.
 
 ### Overleaf (next site)
+**Status 2026-12-15:** moved before the first release at the user's request. Built: shared `line-detector.js`, `overleaf.js`, overleaf.com in the manifest, custom servers (`sites.js`, `background.js`, settings section). Passes e2e against a real CodeMirror 6 editor. **Waiting on the user's test in a live Overleaf project and on sharelatex.tum.de.** LaTeX-specific celebrations (compile success, `\end{…}`) are deferred until the user has judged how often Enter celebrates. Details in `docs/overleaf.md`.
+
+The notes below are the original plan:
+
 - **Reuse:** everything except the adapter. Engine, effects, celebrations, streak and settings carry over unchanged.
 - **New `src/adapters/overleaf.js`** (~100–150 lines).
   - Overleaf's editor is CodeMirror 6: a normal `contenteditable` (`.cm-content`) in the top document, with no hidden iframe.

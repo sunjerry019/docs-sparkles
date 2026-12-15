@@ -113,6 +113,29 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     }));
     check(!reloaded.words && reloaded.label.includes("0.5"), "settings survive a reload");
 
+    // --- Your own Overleaf server ------------------------------------------------
+    // The permission prompt can't be clicked from a test, so this checks the parts around
+    // it: the section shows, the background worker runs, and sync() registers and removes a
+    // content script for a site.
+    check(await opt.isVisible("#sites"), "settings page shows the custom Overleaf server section");
+    let [worker] = ctx.serviceWorkers();
+    if (!worker) worker = await ctx.waitForEvent("serviceworker", { timeout: 5000 }).catch(() => null);
+    check(!!worker, "background worker is running");
+    const registered = await opt.evaluate(async () => {
+      await SPK.sites.sync({ origins: ["https://sharelatex.example.org/*"] });
+      const added = await chrome.scripting.getRegisteredContentScripts();
+      await SPK.sites.sync({ origins: [] });
+      const removed = await chrome.scripting.getRegisteredContentScripts();
+      return { added, removed };
+    });
+    const site = registered.added.find((r) => r.id === "site:https://sharelatex.example.org");
+    check(site && site.matches[0] === "https://sharelatex.example.org/project/*" && site.js.includes("src/adapters/overleaf.js"),
+      `a site gets a registered content script: ${JSON.stringify(registered.added)}`);
+    check(registered.removed.length === 0, "removing the site unregisters it");
+    await opt.fill("#siteInput", "docs.google.com");
+    await opt.click("#siteAdd");
+    check((await opt.textContent("#siteMsg")).includes("already works"), "adding a built-in site explains it already works");
+
     // --- Popup -----------------------------------------------------------------
     const pop = await ctx.newPage();
     watch(pop, "popup");
