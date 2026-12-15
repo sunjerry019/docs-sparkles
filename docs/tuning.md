@@ -87,7 +87,7 @@ Each celebration picks one variant by weight from `variants.big` or `variants.sm
 | `fireworks` | 1–3 rockets fly up and burst, each in one colour | 15 | 0 |
 | `jackpot` | Rainbow shockwave rings, a rainbow glow around the window edges, a rainbow burst, confetti and a big word | `jackpotChance` | never |
 
-`jackpotChance` (`0.02`, about 1 in 50) is checked first on every Enter celebration. ⚙ The "Rare jackpot" setting switches it between this value and 0. Its words come from `jackpotWords`. A jackpot always switches the palette.
+`jackpotChance` (`0.02`, about 1 in 50) is checked first on every big celebration (Enter, and in Overleaf a long line, a quiet minute or a successful compile); small ones never become a jackpot. ⚙ The "Rare jackpot" setting switches it between this value and 0. Its words come from `jackpotWords`. A jackpot always switches the palette.
 
 **Preview a variant:** set `debugForceVariant` to its name (e.g. `"jackpot"`). Every celebration then plays that one. Set it back to `null` afterwards.
 

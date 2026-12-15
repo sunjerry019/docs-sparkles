@@ -88,12 +88,13 @@ First release: typing sparkles and line celebrations in Google Docs and Overleaf
 
 ## Screenshots
 
-In [screenshots/](screenshots/), 1280×800, rendered from the playground (`playground/index.html`) in headless Chromium with the panel hidden. Upload in this order, with these captions:
+In [screenshots/](screenshots/), 1280×800. `6-it_builds.png` is from live Overleaf; the others are rendered from the playground (`playground/index.html`) in headless Chromium with the panel hidden. Upload in this order, with these captions:
 
 | File | Caption |
 | --- | --- |
 | `1-typing.png` | Sparkles rise from your cursor as you type, away from the words you just wrote. |
 | `2-line-done.png` | Finish a line and get a silent "bing, yay!". |
+| `6-it_builds.png` | In Overleaf, a compile you start celebrates over the PDF when it succeeds. |
 | `3-starburst.png` | Every celebration is a little different. |
 | `4-jackpot.png` | Once in a while: the jackpot. |
 | `5-settings.png` | Choose how many sparkles you get and what celebrates. |
