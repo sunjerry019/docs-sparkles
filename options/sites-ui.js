@@ -29,11 +29,12 @@
         del.type = "button";
         del.textContent = "Remove";
         del.setAttribute("aria-label", `Remove ${name.textContent}`);
-        del.addEventListener("click", async () => {
-          await sites.remove(origin);
-          say(`Removed ${name.textContent}.`);
-          render();
-        });
+        del.addEventListener("click", () =>
+          sites.remove(origin).then(
+            () => say(`Removed ${name.textContent}.`),
+            (err) => say(`Couldn't remove ${name.textContent}: ${err.message}`, true)
+          ).finally(render)
+        );
         li.append(name, del);
         return li;
       })
@@ -47,10 +48,14 @@
     sites.request(parsed).then(
       async (granted) => {
         if (!granted) return say(`Sparkles wasn't allowed on ${parsed.host}.`, true);
-        await sites.sync(); // the background script does this too; doing it here makes it immediate
         input.value = "";
-        say(`Added ${parsed.host}.`);
-        hint.hidden = false;
+        try {
+          await sites.sync(); // the background script does this too; doing it here makes it immediate
+          say(`Added ${parsed.host}.`);
+          hint.hidden = false;
+        } catch (err) {
+          say(`Added ${parsed.host}, but couldn't set it up: ${err.message}`, true);
+        }
         render();
       },
       (err) => say(`Couldn't add ${parsed.host}: ${err.message}`, true)

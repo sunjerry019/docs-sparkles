@@ -20,6 +20,8 @@
 
   const C = SPK.config;
   const CONTENT = ".cm-content";
+  // Read-only views (history, no edit rights) are still focusable but not editable.
+  const EDITABLE = '.cm-content[contenteditable="true"]';
   const PRIMARY_CARET = ".cm-cursor-primary";
 
   let lastCaret = null;
@@ -68,7 +70,13 @@
     return lastCaret;
   }
 
-  const scrollTop = SPK.trackScroll(() => document.querySelector(".cm-scroller"));
+  // Always the scroller of the editor the key went to. A project page has other scrolling
+  // panes (PDF preview, file tree, review panel), so "whichever scrolled last" can be wrong.
+  const scrollTop = (e) => {
+    const editor = e && e.target && e.target.closest && e.target.closest(".cm-editor");
+    const scroller = (editor && editor.querySelector(".cm-scroller")) || document.querySelector(".cm-scroller");
+    return scroller ? scroller.scrollTop : 0;
+  };
 
   const autocompleteOpen = () => !!document.querySelector(".cm-tooltip-autocomplete");
 
@@ -96,12 +104,13 @@
     });
 
     // The editor is in the top document, so one capturing listener is enough. Only keys
-    // aimed at the editor count: search, chat, comments and file renames are skipped.
+    // aimed at an editable editor count: search, chat, comments, file renames and
+    // read-only views are skipped.
     document.addEventListener(
       "keydown",
       (e) => {
         const t = e.target;
-        if (t && t.closest && t.closest(CONTENT)) onKeydown(e);
+        if (t && t.closest && t.closest(EDITABLE)) onKeydown(e);
       },
       true
     );

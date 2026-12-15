@@ -8,10 +8,10 @@ Overleaf's editor is CodeMirror 6. The facts below come from Overleaf's open-sou
 
 | What | Where | Used for |
 |---|---|---|
-| Editable area | `.cm-content` (a `contenteditable` in the top document, no iframe) | Only keys whose target is inside it count, so search, chat, comments and file renames don't sparkle. |
+| Editable area | `.cm-content[contenteditable="true"]` (in the top document, no iframe) | Only keys whose target is inside it count, so search, chat, comments, file renames and read-only views don't sparkle. |
 | Our caret | `.cm-cursor.cm-cursor-primary` inside `.cm-cursorLayer` (Overleaf's `extensions/draw-selection.ts`; the native caret is hidden) | `readCaret()` |
 | Collaborators' cursors | `.ol-cm-cursorHighlight` (never `.cm-cursor-primary`) | Nothing: they can't be confused with ours. |
-| Scroll container | `.cm-scroller` | Scroll correction |
+| Scroll container | `.cm-scroller` of the editor the key went to | Scroll correction. Read directly, not "whichever scrolled last", because the PDF preview, file tree and review panel scroll too. |
 | Autocomplete list | `.cm-tooltip-autocomplete` | While it's open, Enter accepts a suggestion (which may be a multi-line `\begin{…}` snippet), so that Enter doesn't celebrate. |
 
 **Caret fallback:** if no `.cm-cursor-primary` is visible (for example, vim normal mode draws its own block cursor), the adapter uses the selection's on-screen position instead: the rectangle of a collapsed range, or of the current `.cm-line` when the range has none. It reads positions only, never text. The debug log says which source is in use (`caret source: cursor element` or `caret source: selection`).
@@ -40,7 +40,7 @@ The `inventory` line appears about 4 seconds after load. It tells you which edit
 | `listening…` appears but typing does nothing | Keys no longer target `.cm-content` | Inspect `document.activeElement` while typing and update `CONTENT`. |
 | `caret source: selection` all the time | The drawn caret's class changed | Find the blinking cursor in the inspector and update `PRIMARY_CARET`. The fallback keeps things working meanwhile. |
 | Enter in autocomplete celebrates | The autocomplete tooltip class changed | Update the selector in `autocompleteOpen()`. |
-| Wrong celebrations after scrolling | Scroll container changed | Pass the new scroller to `SPK.trackScroll()` in `overleaf.js`. |
+| Wrong celebrations after scrolling | Scroll container changed | Update the `.cm-editor` / `.cm-scroller` lookup in `scrollTop()` in `overleaf.js`. |
 
 ## Your own Overleaf server
 
@@ -49,7 +49,7 @@ Self-hosted Overleaf (e.g. a university's ShareLaTeX/Overleaf) runs on domains t
 **How it works:**
 
 1. The manifest declares `optional_host_permissions` for `https://*/*` and `http://*/*`, so the add-on can *ask* for any single site but holds none of them by default.
-2. **Add** parses the address (`sites.parse()`: a bare host, a full URL or a project link all work), then calls `permissions.request()` for `https://that.host/*`. This must happen directly in the click handler, before any `await`, or the browser refuses to show the prompt.
+2. **Add** parses the address (`sites.parse()`: a bare host, a full URL or a project link all work; a port is dropped, because match patterns can't contain one and without it they match every port), then calls `permissions.request()` for `https://that.host/*`. This must happen directly in the click handler, before any `await`, or the browser refuses to show the prompt.
 3. Once granted, `sites.sync()` registers a content script with ID `site:<origin>`. It matches `<origin>/project/*` and loads the same files as the manifest's Overleaf entry (`sites.JS`).
 4. **There is no stored list of sites.** The browser's granted permissions *are* the list (`sites.list()` reads `permissions.getAll()`). Wildcard grants (e.g. "all sites" toggled on in the browser's add-on page) and the built-in sites are ignored.
 5. `background.js` calls `sites.sync()` on install and update (re-registering everything, since an update may change the file list), on browser start, and whenever permissions are added or removed, including from the browser's own add-on permissions page.

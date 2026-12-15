@@ -30,6 +30,7 @@
   ];
 
   // "sharelatex.tum.de", "https://sharelatex.tum.de/project/abc" -> { origin, pattern, host }
+  // Any port is dropped: the pattern matches all ports.
   // Returns { error } for anything that isn't one plain http(s) host.
   function parse(input) {
     let text = String(input || "").trim();
@@ -45,8 +46,10 @@
     const host = url.hostname.toLowerCase();
     if (!host || host.includes("*") || !host.includes(".") && host !== "localhost") return { error: "Enter one specific server, like sharelatex.example.org." };
     if (BUILT_IN_HOSTS.includes(host)) return { error: `${host} already works without adding it.` };
-    const origin = `${url.protocol}//${url.host}`;
-    return { origin, host: url.host, pattern: `${origin}/*` };
+    // Match patterns can't contain a port (Firefox rejects them); without one they match
+    // every port, so "host:8080" is covered by "host".
+    const origin = `${url.protocol}//${host}`;
+    return { origin, host, pattern: `${origin}/*` };
   }
 
   // Granted origin patterns that are one concrete custom host ("https://x.org/*").
@@ -87,7 +90,15 @@
     const have = (await api.scripting.getRegisteredContentScripts()).filter((s) => s.id.startsWith(ID_PREFIX));
     const wantIds = new Set(want.map(idFor));
     const drop = have.filter((s) => fresh || !wantIds.has(s.id)).map((s) => s.id);
-    if (drop.length) await api.scripting.unregisterContentScripts({ ids: drop });
+    // One at a time, tolerating "not found": the settings page and the background script
+    // can both sync after the same change.
+    for (const id of drop) {
+      try {
+        await api.scripting.unregisterContentScripts({ ids: [id] });
+      } catch (err) {
+        if (!/not.?found|nonexistent|does not exist|no.*registered/i.test(String(err && err.message))) throw err;
+      }
+    }
     const kept = new Set(have.map((s) => s.id).filter((id) => !drop.includes(id)));
     const add = want.filter((o) => !kept.has(idFor(o))).map(scriptFor);
     for (const script of add) {

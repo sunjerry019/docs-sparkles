@@ -167,14 +167,14 @@ for (const reducedMotion of [false, true]) {
   const ok = (input, origin) => check(parse(input).origin === origin, `parse(${JSON.stringify(input)}) = ${JSON.stringify(parse(input))}, want ${origin}`);
   ok("sharelatex.tum.de", "https://sharelatex.tum.de");
   ok("  https://sharelatex.tum.de/project/abc123  ", "https://sharelatex.tum.de");
-  ok("http://overleaf.intranet.example:8080/", "http://overleaf.intranet.example:8080");
-  ok("localhost:3000", "https://localhost:3000");
+  ok("http://overleaf.intranet.example:8080/", "http://overleaf.intranet.example"); // ports dropped: patterns can't have one
+  ok("localhost:3000", "https://localhost");
   for (const bad of ["", "not a url", "*.tum.de", "ftp://files.example.org", "www.overleaf.com", "docs.google.com", "intranet"]) {
     check(parse(bad).error, `parse(${JSON.stringify(bad)}) should be rejected, got ${JSON.stringify(parse(bad))}`);
   }
   const got = customOrigins(["https://docs.google.com/document/*", "https://www.overleaf.com/project/*", "https://*/*", "http://*/*", "<all_urls>",
-    "https://sharelatex.tum.de/*", "http://latex.example.org:8080/*", "https://sharelatex.tum.de/*"]);
-  check(JSON.stringify(got) === JSON.stringify(["http://latex.example.org:8080", "https://sharelatex.tum.de"]), `customOrigins: ${JSON.stringify(got)}`);
+    "https://sharelatex.tum.de/*", "http://latex.example.org/*", "https://sharelatex.tum.de/*"]);
+  check(JSON.stringify(got) === JSON.stringify(["http://latex.example.org", "https://sharelatex.tum.de"]), `customOrigins: ${JSON.stringify(got)}`);
 
   const manifest = JSON.parse(fs.readFileSync(path.join(root, "manifest.json"), "utf8"));
   const overleafEntry = manifest.content_scripts.find((c) => c.matches.some((m) => m.includes("overleaf.com")));

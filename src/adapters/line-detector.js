@@ -6,7 +6,7 @@
 //   someTarget.addEventListener("keydown", onKeydown, true);
 //
 // readCaret() -> { x, y, h } in viewport pixels, or null
-// scrollTop() -> current scroll offset of the editor's scroll container
+// scrollTop(e) -> current scroll offset of the editor's scroll container (e = the keydown)
 // handlers.onType(kind, caret, { repeat })  kind: "char" | "enter" | "delete"
 // handlers.onLineDone(how, caretBefore)     how:  "enter" | "wrap"
 // isEnterAllowed() -> false to skip celebrating this Enter (e.g. it accepted an autocomplete)
@@ -56,7 +56,7 @@
 
       // Sample "before" now: adapters listen in the capture phase, before the editor handles the key.
       const before = readCaret();
-      const beforeScroll = scrollTop();
+      const beforeScroll = scrollTop(e);
       const enterAllowed = kind === "enter" ? isEnterAllowed() : true;
 
       // Editors move the caret after processing the key; read it a couple of frames later.
@@ -68,7 +68,7 @@
 
           if (!before || kind === "delete") return;
           const h = after.h || 16;
-          const dy = after.y + scrollTop() - (before.y + beforeScroll);
+          const dy = after.y + scrollTop(e) - (before.y + beforeScroll);
           const dx = after.x - before.x;
           const movedDown = dy > C.lineDone.minDropRatio * h;
           const now = performance.now();
