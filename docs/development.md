@@ -101,7 +101,7 @@ Lint should show 0 errors and **1 expected warning**: `BACKGROUND_SERVICE_WORKER
 
 The add-on ID in `browser_specific_settings.gecko.id` ties updates to the Mozilla Add-ons listing. **Never change it.**
 
-**Icons:** `icons/sparkles.svg` is the source. The PNGs (16 and 32 for the toolbar, 48, 96 and 128 for the add-on) are rendered from it; if you change the SVG, re-render them at the same sizes with transparent backgrounds.
+**Icons:** `icons/sparkles.svg` is the source. The PNGs (16 and 32 for the toolbar, 48, 96 and 128 for the add-on) are rendered from it; if you change the SVG, re-render them at the same sizes with transparent backgrounds. The S is the Baloo 2 ExtraBold glyph converted to a path, so the SVG doesn't need the font; the colours are pink `#f2668f` and yellow `#ffc93c`.
 
 ## Debugging
 
