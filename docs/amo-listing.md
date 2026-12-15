@@ -84,7 +84,19 @@ First release: typing sparkles and line celebrations in Google Docs and Overleaf
 | Platforms | **Firefox only.** Untick Firefox for Android: it has never been tested there. |
 | Test document | Replace `<TEST DOC LINK>` in the reviewer notes with the link to the shared test Doc when pasting. The link is kept out of this file on purpose: the repo is public, and an edit link there would invite vandalism. |
 | Source code upload | Not needed: the zip is the plain, unminified source with no build step. |
-| Screenshots | 1280×800 recommended. One of typing sparkles in a Doc and one of a celebration (Overleaf compile or jackpot). |
+| Screenshots | See [Screenshots](#screenshots) below. |
+
+## Screenshots
+
+In [screenshots/](screenshots/), 1280×800, rendered from the playground (`playground/index.html`) in headless Chromium with the panel hidden. Upload in this order, with these captions:
+
+| File | Caption |
+| --- | --- |
+| `1-typing.png` | Sparkles rise from your cursor as you type, away from the words you just wrote. |
+| `2-line-done.png` | Finish a line and get a silent "bing, yay!". |
+| `3-starburst.png` | Every celebration is a little different. |
+| `4-jackpot.png` | Once in a while: the jackpot. |
+| `5-settings.png` | Choose how many sparkles you get and what celebrates. |
 
 ## Notes to reviewer
 
