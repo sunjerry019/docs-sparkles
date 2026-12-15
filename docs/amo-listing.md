@@ -82,6 +82,7 @@ First release: typing sparkles and line celebrations in Google Docs and Overleaf
 | Support email | Leave empty; the issues page is the support channel. |
 | Privacy policy | Not required: the add-on collects no data (`data_collection_permissions: none`). If AMO asks anyway, use the Privacy paragraph above. |
 | Platforms | **Firefox only.** Untick Firefox for Android: it has never been tested there. |
+| Test document | Replace `<TEST DOC LINK>` in the reviewer notes with the link to the shared test Doc when pasting. The link is kept out of this file on purpose: the repo is public, and an edit link there would invite vandalism. |
 | Source code upload | Not needed: the zip is the plain, unminified source with no build step. |
 | Screenshots | 1280×800 recommended. One of typing sparkles in a Doc and one of a celebration (Overleaf compile or jackpot). |
 
@@ -102,7 +103,7 @@ The manifest also lists background.service_worker for Chrome; Firefox ignores it
 How to test:
 No test account is included: Google Docs and Overleaf are both free to sign up for, and any account works. The add-on doesn't touch account data.
 - Without an account: open the add-on's settings page (toolbar icon → All settings…) and use the preview buttons.
-- Google Docs: open any document and type; press Enter at the end of a line for a celebration.
+- Google Docs: open this test document (anyone with the link can edit, no sign-in needed): <TEST DOC LINK>. Type, and press Enter at the end of a line for a celebration. Any other document works too.
 - Overleaf: open any project on overleaf.com (free account), type in the editor, and press Ctrl/Cmd+S to recompile; a successful compile celebrates over the PDF.
 - Self-hosted Overleaf: settings page → "Your own Overleaf server" → enter a server address → allow the single-site permission prompt.
 ```
