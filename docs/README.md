@@ -26,6 +26,7 @@ Google Docs or Overleaf page (top frame)
 │        │ onType(kind, caret)         onLineDone(how, caretBefore)
 │        ▼
 │  content.js          waits for settings, picks the adapter, routes events to effects
+│                      (Overleaf also reports successful compiles: onCompiled)
 │        ▼
 │  engine/effects.js   decides WHAT to spawn (sparkle, crumble, celebrate)
 │        ▼
@@ -51,7 +52,7 @@ All files share one global object, `globalThis.SPK`. They are loaded in the orde
 | `src/engine/effects.js` | Effect recipes: `sparkle`, `crumble`, celebration `VARIANTS`; typing streak; palette rotation | `SPK.Effects`, `SPK.celebrationVariants` |
 | `src/adapters/line-detector.js` | Shared by all sites: key classification, caret before/after, Enter and wrap rules, scroll tracking | `SPK.createLineDetector`, `SPK.trackScroll`, `SPK.classifyKey` |
 | `src/adapters/gdocs.js` | Google Docs: key capture via the hidden iframe, own-caret reading | `SPK.adapters.gdocs(handlers)` |
-| `src/adapters/overleaf.js` | Overleaf (CodeMirror 6): key capture on `.cm-content`, caret reading, autocomplete guard | `SPK.adapters.overleaf(handlers)` |
+| `src/adapters/overleaf.js` | Overleaf (CodeMirror 6): key capture on `.cm-content`, caret reading, autocomplete guard, compile watching | `SPK.adapters.overleaf(handlers)` |
 | `src/content.js` | Waits for settings, picks the adapter by host, wires adapter → effects. Top frame only, runs once | — |
 | `src/sites.js` | The user's own Overleaf servers: parse an address, list granted sites, register their content scripts | `SPK.sites` |
 | `src/background.js` | Keeps those registrations in step with granted permissions (install, update, start, grant changes) | — |
@@ -73,6 +74,8 @@ All files share one global object, `globalThis.SPK`. They are loaded in the orde
 | The typing streak (heat) | `config.streak` → [tuning.md](tuning.md#typing-streak) |
 | How often colours change | `config.palette`, `celebrate.paletteChangeChance` |
 | When a line counts as "done" | `config.lineDone`, logic in `adapters/line-detector.js` |
+| How often Overleaf celebrates (cooldown, short lines, quiet minute) | `config.sites.overleaf` → [tuning.md](tuning.md#per-site-changes-overleaf) |
+| Compile celebrations | `config.sites.overleaf.compile`; detection in `adapters/overleaf.js` → [overleaf.md](overleaf.md#compile-celebrations) |
 | Turn off the Backspace effect | `config.deleteSparkles = false` |
 | Console logging | Settings → Advanced → Debug logging; default `config.debug` |
 | Add a user-facing setting | `src/settings.js` + `options/options.html`; see [development.md](development.md#user-settings) |

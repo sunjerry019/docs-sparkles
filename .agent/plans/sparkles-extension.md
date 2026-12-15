@@ -110,14 +110,15 @@ Before the first AMO upload:
 - [x] **Options page** (step 5): settings page + toolbar popup (on/off, amount, toggles, palette, preview, debug).
 - [x] **Icons:** `icons/sparkles.svg` is the source; PNGs at 16/32 (toolbar) and 48/96/128 (add-on). Re-render the PNGs if the SVG changes.
 - [x] **`debug: false`** (users can turn it on under Settings → Advanced).
-- [x] **Minimum version:** desktop 140 (includes ESR), `gecko_android` 142. Lint is clean.
+- [x] **Minimum version:** desktop 140 (includes ESR), `gecko_android` 142. Lint: 0 errors, 1 expected warning (`background.service_worker` is ignored by Firefox).
 - [x] **Version:** `0.1.0` for the first release.
-- [x] **Name:** "Sparkles – typing confetti" (site-neutral, so Overleaf fits later). Google Docs is mentioned only in the description; no Google logo, and the listing says it is unofficial.
+- [x] **Name:** "Sparkles – typing confetti" (site-neutral). Google Docs and Overleaf are mentioned only in the description; no logos, and the listing says it is unofficial (not affiliated with Google or Overleaf).
 - [ ] **Listing:** description, screenshots or GIF, and a privacy line saying it never reads or stores the text you type and collects no data.
+- [ ] **Reviewer notes:** explain the optional `https://*/*` / `http://*/*` host permissions. They are never requested as a whole: the settings page asks for one self-hosted Overleaf server at a time, and only `/project/*` pages get the content scripts. Also explain the `scripting` permission (registering those scripts) and the background script (keeps registrations in sync).
 - [ ] Source is plain unminified JS with no build step, so no separate source upload is needed for review.
 
 ## Roadmap after the first release
-Decided 2026-12-14. Order: finish steps 5–7 for Google Docs and publish, then Overleaf, then (optionally) Monaco, then desktop VS Code as a separate project.
+Decided 2026-12-14. Order: finish steps 5–7 for Google Docs and publish, then Overleaf, then (optionally) Monaco, then desktop VS Code as a separate project. **Changed 2026-12-15:** Overleaf (with custom servers) was moved before the first release.
 
 ### Overleaf (next site)
 **Status 2026-12-15:** moved before the first release at the user's request. Built: shared `line-detector.js`, `overleaf.js`, overleaf.com in the manifest, custom servers (`sites.js`, `background.js`, settings section). Passes e2e against a real CodeMirror 6 editor. Confirmed loading on sharelatex.tum.de (CodeMirror 6) after the Firefox path fix. **Compile celebrations not yet tried on a live server.** Calmer Enter on Overleaf (4 s cooldown, short lines → small, big again after a quiet minute) and compile-success celebrations for user-started compiles were added after the user's feedback; `\end{…}` was dropped (Overleaf auto-inserts it). Details in `docs/overleaf.md`.

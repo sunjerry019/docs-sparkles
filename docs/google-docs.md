@@ -44,7 +44,7 @@ Decisions:
 
 | Key | Celebrates when | Why the extra conditions |
 |---|---|---|
-| Enter | `dy > minDropRatio·h` **and** `|dx| > emptyLineXTolerancePx` **and** not key-repeat **and** cooldown passed **and** the adapter allows it (Overleaf: no autocomplete list open) | `dy` rules out Enter in menus or on an empty bullet (which leaves the list: the cursor moves left, not down). `dx` rules out empty lines. Repeat rules out holding Enter. |
+| Enter | `dy > minDropRatio·h` **and** `|dx| > emptyLineXTolerancePx` **and** not key-repeat **and** cooldown passed **and** the adapter allows it (Overleaf: no autocomplete list open). Big celebration; on Overleaf, short lines get the small one (see [overleaf.md](overleaf.md#calmer-enter-celebrations)). | `dy` rules out Enter in menus or on an empty bullet (which leaves the list: the cursor moves left, not down). `dx` rules out empty lines. Repeat rules out holding Enter. |
 | Character | `dy > minDropRatio·h` **and** `dx < −wrapMinLeftJumpRatio·h` **and** cooldown passed | A soft wrap moves the cursor down *and* back to the left margin. |
 
 The celebration plays at the **before** position, i.e. where the finished line ended.

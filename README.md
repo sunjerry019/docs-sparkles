@@ -1,20 +1,20 @@
 # Sparkles ✨
 
-*Sparkles – typing confetti*. An unofficial add-on, not made by or affiliated with Google.
+*Sparkles – typing confetti*. An unofficial add-on, not made by or affiliated with Google or Overleaf.
 
 A browser extension that adds a little joy to writing in Google Docs and Overleaf:
 
 - **Sparkles while you type.** A few small sparkles rise from your cursor with each key you press. They float up and away from the line, so they don't cover what you just wrote.
 - **A silent "bing, yay!" when you finish a line.** Press Enter at the end of a line, or let a line wrap on its own, and you get a small celebration: a ring, a star burst, confetti, fireworks or a word like "nice!". In Overleaf, a compile you start that succeeds celebrates too, and short LaTeX lines get a smaller celebration so it doesn't get too busy.
-- **Never quite the same twice.** Effects, colours and words are picked at random. Colour palettes change every few hundred characters, typing fast builds a streak that makes sparkles bigger and brighter, and about 1 in 50 Enter presses hits a rare jackpot.
+- **Never quite the same twice.** Effects, colours and words are picked at random. Colour palettes change every few hundred characters, typing fast builds a streak that makes sparkles bigger and brighter, and about 1 in 50 big celebrations is a rare jackpot.
 
 There is no sound.
 
 ## Privacy
 
-Sparkles never reads, stores or sends what you type. It only notices *that* a key was pressed (a character, Enter or Backspace) and where your cursor is on screen. It collects no data and makes no network requests. Your settings are saved in your browser, and synced if you use browser sync.
+Sparkles never reads, stores or sends what you type. It only notices *that* a key was pressed (a character, Enter or Backspace) and where your cursor is on screen. In Overleaf it also checks whether the Recompile button is busy and whether the logs show an error count, to celebrate successful compiles; it never reads the log or the PDF. It collects no data and makes no network requests. Your settings are saved in your browser, and synced if you use browser sync.
 
-It only runs on Google Docs documents (`https://docs.google.com/document/*`), Overleaf projects (`https://www.overleaf.com/project/*`), and any Overleaf server you add yourself in the settings.
+It only runs on Google Docs documents (`https://docs.google.com/document/*`), Overleaf projects (`https://www.overleaf.com/project/*`), and the project pages of any Overleaf server you add yourself in the settings.
 
 ## Install
 
@@ -24,7 +24,7 @@ A listing on Mozilla Add-ons is on its way. Until then, you can install it from 
 
 1. Download or clone this repository.
 2. Go to `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on…** and pick `manifest.json`.
-3. Open a Google Doc and start typing. If nothing happens, click the puzzle-piece icon and allow Sparkles on docs.google.com.
+3. Open a Google Doc or an Overleaf project and start typing. If nothing happens, click the puzzle-piece icon and allow Sparkles on that site.
 
 A temporary add-on is removed when Firefox restarts. To keep it installed in Firefox Developer Edition or Nightly, see [docs/development.md](docs/development.md#install-permanently-developer-edition).
 
@@ -42,17 +42,26 @@ Chrome may show a warning about `browser_specific_settings`. That entry is for F
 Click the Sparkles icon in the toolbar to switch it on or off and change the amount of sparkles. **All settings…** opens the full settings page, where you can:
 
 - choose whether Enter, line wraps and (in Overleaf) successful compiles celebrate
-- add your own Overleaf server (for example a university's), which your browser will ask you to allow
+- add your own Overleaf server (for example a university's, like `sharelatex.tum.de`). Your browser asks you to allow that one site; reload any project already open there.
 - turn off the popup words, the typing streak, the jackpot or the crumbs that fall when you delete
 - make sparkles fall below the line instead of rising above it
 - pick one colour palette instead of changing now and then
 - preview the effects
 
-Changes apply straight away in open Docs tabs. If your system is set to reduce motion, Sparkles automatically shows far fewer particles and skips the biggest effects.
+Changes apply straight away in open tabs. If your system is set to reduce motion, Sparkles automatically shows far fewer particles and skips the biggest effects.
+
+## Overleaf
+
+LaTeX is written like code, with lots of short lines, so Overleaf gets calmer rules than Google Docs:
+
+- at most one Enter celebration every 4 seconds
+- short lines (under about 20 characters) get the smaller celebration, unless nothing has celebrated for a minute
+- a compile you start yourself (Ctrl/Cmd+S, Ctrl/Cmd+Enter or the Recompile button) celebrates over the PDF when it succeeds. The compile when you open a project and auto-compile don't.
 
 ## Known limitations
 
 - Google Docs and Overleaf only, for now.
+- Compile celebrations only watch the PDF preview inside the project tab, not a PDF opened in a separate window.
 - Sparkles depends on how Google Docs and Overleaf build their pages. If either changes, it may stop working until it's updated.
 - Very old self-hosted Overleaf servers that still use the Ace editor aren't supported.
 

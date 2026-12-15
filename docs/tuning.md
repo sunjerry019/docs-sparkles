@@ -1,6 +1,6 @@
 # Tuning
 
-Everything here lives in [`src/config.js`](../src/config.js). To see a change, refresh the [playground](development.md#playground-preview-effects-without-google-docs), or reload the extension and refresh the Docs tab (see [development.md](development.md#reload-after-a-change)).
+Everything here lives in [`src/config.js`](../src/config.js). To see a change, refresh the [playground](development.md#playground-preview-effects-without-google-docs), or reload the extension and refresh the Docs or Overleaf tab (see [development.md](development.md#reload-after-a-change)).
 
 `config.js` holds the **defaults**. A few keys are also user settings (marked ⚙ below): at runtime `src/settings.js` overwrites them with the user's saved choices from the settings page. See [development.md](development.md#user-settings).
 
@@ -45,7 +45,7 @@ Every particle also gets random rotation, spin, and a 50% chance to twinkle. Tho
 
 ## When a line is "done"
 
-`config.lineDone`. The detection logic is explained in [google-docs.md](google-docs.md#line-detection).
+`config.lineDone`. The detection logic is explained in [google-docs.md](google-docs.md#line-detection). Overleaf overrides some of these; see [Per-site changes](#per-site-changes-overleaf).
 
 | Key | Default | Effect |
 |---|---|---|

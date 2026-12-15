@@ -1,17 +1,17 @@
 # Development
 
-No build step and no dependencies. `npx` fetches `web-ext` when needed.
+No build step, and the extension itself has no dependencies. `npm install` only installs dev tools: web-ext, Playwright, and CodeMirror + esbuild for the e2e test.
 
 ## Load it in Firefox (Developer Edition)
 
 1. `about:debugging#/runtime/this-firefox` → **Load Temporary Add-on…** → pick `manifest.json`.
-2. Open a Google Doc. If nothing happens, allow the add-on on docs.google.com via the puzzle-piece menu.
+2. Open a Google Doc or an Overleaf project. If nothing happens, allow the add-on on that site via the puzzle-piece menu.
 
 Temporary add-ons disappear when Firefox restarts.
 
 ### Reload after a change
 
-Click **Reload** for Sparkles in `about:debugging`, **then refresh the Docs tab**. Without the refresh, the old overlay canvas can stay on the page.
+Click **Reload** for Sparkles in `about:debugging`, **then refresh the Docs or Overleaf tab**. Without the refresh, the old overlay canvas can stay on the page. Reloading also re-registers the content scripts for custom Overleaf servers.
 
 ### Install permanently (Developer Edition)
 
@@ -21,14 +21,14 @@ Click **Reload** for Sparkles in `about:debugging`, **then refresh the Docs tab*
 
 ### Live reload alternative
 
-`npx web-ext run --firefox=firefoxdeveloperedition` reloads on every save. It starts a fresh profile, so you have to sign in to Google there.
+`npx web-ext run --firefox=firefoxdeveloperedition` reloads on every save. It starts a fresh profile, so you have to sign in to Google or Overleaf there.
 
 ## Playground: preview effects without Google Docs
 
 Open `playground/index.html` directly in any browser (double-click it, or `open playground/index.html`). It loads the real `src/config.js` and engine files, so after editing them just **refresh the page**. No extension reload is needed.
 
 - **Celebrations:** one button per variant (Enter-size or wrap-size), **Random pick** (the real weighted pick), and **Auto-play all**, which cycles through every variant with its name shown.
-- **Typing:** type in the practice page like a Doc (same Enter/wrap rules as the adapter), or use **Simulate typing** at 30–110 wpm to judge density and the streak.
+- **Typing:** type in the practice page like a Doc (same Enter/wrap rules as the Docs adapter; the Overleaf tiers aren't simulated), or use **Simulate typing** at 30–110 wpm to judge density and the streak.
 - **Streak heat:** the live meter; drag the slider, and tick **Hold** to pin it (e.g. 100% to see full-streak sparkles).
 - **Look:** palette, rise above / fall below, reduced motion, Backspace crumbs.
 - **Log:** the same `[sparkles]` messages as the console.
@@ -51,7 +51,7 @@ src/content.js  ← SPK.settings.load() / onChange()
 - `src/settings.js` holds `DEFAULTS` (the user-facing choices), `normalize()` (validates anything read from storage), and `apply()` (maps choices onto config keys).
 - **Only choices that differ from `DEFAULTS` are stored.** If you retune a default later, it reaches every user who never touched that setting.
 - `content.js` waits for the first `load()` before drawing anything, so "off" really means off. The overlay canvas is created on first use.
-- Changes apply live in open Docs tabs via `storage.onChanged`. Switching off clears any particles on screen.
+- Changes apply live in open Docs and Overleaf tabs via `storage.onChanged`. Switching off clears any particles on screen.
 - Without an extension storage API (playground, `tests/smoke.js`) settings stay at the defaults and nothing is saved.
 - The settings page's **Preview** uses the real engine with the current settings.
 
@@ -85,8 +85,17 @@ npm run lint                # Mozilla's add-on linter
 - only overrides are stored, and settings survive a reload and a reset
 - on a fake Docs page served by request routing (no Google login needed), the content scripts attach, typing creates the overlay, and Enter celebrates
 - the background worker runs; a custom Overleaf server gets a registered content script, and removing it unregisters it (the browser's permission prompt itself can't be clicked from a test)
-- on a real CodeMirror 6 editor (bundled from `node_modules` with esbuild and served at an overleaf.com project URL): the caret comes from the drawn cursor, Enter after text celebrates, Enter on an empty line doesn't, a soft wrap celebrates, an Enter that accepts a multi-line autocomplete snippet doesn't, and keys in a search box are ignored
+- on a real CodeMirror 6 editor (bundled from `node_modules` with esbuild and served at an overleaf.com project URL):
+  - the caret comes from the drawn cursor
+  - Enter after text celebrates; Enter on an empty line doesn't; a soft wrap celebrates (small)
+  - an Enter that accepts a multi-line autocomplete snippet doesn't celebrate
+  - Overleaf tiers: a short line gets the small celebration, a longer one the big one, and an Enter inside the 4 s cooldown none
+  - compiles, on an imitation of Overleaf's compile toolbar: the compile on opening isn't the user's; Ctrl/Cmd+S and the Recompile button celebrate on success; a compile with errors doesn't
+  - keys in a search box are ignored
+- a content script registered from the settings page (as "Add server" does) actually runs
 - switching off in the popup stops a Docs tab live
+
+It takes about a minute, mostly waiting out cooldowns.
 
 Lint should show 0 errors and **1 expected warning**: `BACKGROUND_SERVICE_WORKER_IGNORED`, because Firefox ignores the Chrome-only `background.service_worker` key. Mozilla's linter requires `data_collection_permissions` (set to `"none"`), which needs Firefox 140 on desktop and 142 on Android. That's why `strict_min_version` is `140.0` and `gecko_android.strict_min_version` is `142.0`.
 
@@ -96,8 +105,8 @@ The add-on ID in `browser_specific_settings.gecko.id` ties updates to the Mozill
 
 ## Debugging
 
-- Turn on **Settings → Advanced → Debug logging** (or `config.debug = true`). It logs attach status, every line-done decision, the celebration variant played, palette changes and streak steps; see [google-docs.md](google-docs.md#reading-the-debug-log).
-- To save logs: right-click in the console → **Save all messages to file**. Put them in `logs/` (gitignored, because exports contain part of the doc URL).
+- Turn on **Settings → Advanced → Debug logging** (or `config.debug = true`). It logs attach status, every line-done decision, the celebration variant played, palette changes and streak steps, and on Overleaf an `inventory` line and every compile; see [google-docs.md](google-docs.md#reading-the-debug-log) and [overleaf.md](overleaf.md#reading-the-debug-log).
+- To save logs: right-click in the console → **Save all messages to file**. Put them in `logs/` (gitignored, because exports contain part of the document or project URL).
 - The overlay is a `<canvas data-sparkles="overlay">` at the end of `<html>`. It has `pointer-events: none`, so it never steals clicks or focus.
 
 ## Extending
