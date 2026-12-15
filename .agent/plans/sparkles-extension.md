@@ -113,8 +113,8 @@ Before the first AMO upload:
 - [x] **Minimum version:** desktop 140 (includes ESR), `gecko_android` 142. Lint: 0 errors, 1 expected warning (`background.service_worker` is ignored by Firefox).
 - [x] **Version:** `0.1.0` for the first release.
 - [x] **Name:** "Sparkles – typing confetti" (site-neutral). Google Docs and Overleaf are mentioned only in the description; no logos, and the listing says it is unofficial (not affiliated with Google or Overleaf).
-- [ ] **Listing:** description, screenshots or GIF, and a privacy line saying it never reads or stores the text you type and collects no data.
-- [ ] **Reviewer notes:** explain the optional `https://*/*` / `http://*/*` host permissions. They are never requested as a whole: the settings page asks for one self-hosted Overleaf server at a time, and only `/project/*` pages get the content scripts. Also explain the `scripting` permission (registering those scripts) and the background script (keeps registrations in sync).
+- [x] **Listing text:** drafted in `docs/amo-listing.md` (summary, description, release notes, form fields). Screenshots or GIF still to record. Description, and a privacy line saying it never reads or stores the text you type and collects no data.
+- [x] **Reviewer notes** (in `docs/amo-listing.md`): explain the optional `https://*/*` / `http://*/*` host permissions. They are never requested as a whole: the settings page asks for one self-hosted Overleaf server at a time, and only `/project/*` pages get the content scripts. Also explain the `scripting` permission (registering those scripts) and the background script (keeps registrations in sync).
 - [ ] Source is plain unminified JS with no build step, so no separate source upload is needed for review.
 
 ## Roadmap after the first release

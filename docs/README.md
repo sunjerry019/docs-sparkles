@@ -8,6 +8,7 @@ A Firefox extension for Google Docs and Overleaf, including self-hosted Overleaf
 | [google-docs.md](google-docs.md) | understand or fix how keystrokes and the cursor are read from Google Docs, and how a finished line is detected |
 | [overleaf.md](overleaf.md) | understand or fix the Overleaf adapter, and how users add their own Overleaf server |
 | [development.md](development.md) | preview effects in the playground; load, debug, lint or install the extension; add a new shape, effect or site |
+| [amo-listing.md](amo-listing.md) | the Mozilla Add-ons listing text, reviewer notes and upload checklist |
 
 The original plan, with the decisions behind it, is in [`.agent/plans/sparkles-extension.md`](../.agent/plans/sparkles-extension.md).
 
