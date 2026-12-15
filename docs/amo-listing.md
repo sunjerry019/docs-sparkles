@@ -24,42 +24,44 @@ Sparkles while you type in Google Docs and Overleaf, and a little celebration wh
 
 ## Description
 
-Plain paragraphs and dashes only, so it reads the same whether AMO treats the field as plain text or limited HTML.
+AMO's description field supports a subset of Markdown: bold, italic, links, blockquotes, code and lists (no headings or images).
 
 ```
 Sparkles adds a little joy to writing in Google Docs and Overleaf.
 
-Sparkles while you type
+**Sparkles while you type**
 A few small sparkles rise from your cursor with each key you press. They float up and away from the line, so they don't cover what you just wrote.
 
-A silent "bing, yay!" when you finish a line
+**A silent "bing, yay!" when you finish a line**
 Press Enter at the end of a line, or let a line wrap on its own, and you get a small celebration: a ring, a star burst, confetti, fireworks or a word like "nice!". There is no sound.
 
-Never quite the same twice
+**Never quite the same twice**
 Effects, colours and words are picked at random. Colour palettes change every few hundred characters, typing fast builds a streak that makes sparkles bigger and brighter, and about 1 in 50 big celebrations is a rare jackpot.
 
-Made for LaTeX too
+**Made for LaTeX too**
 LaTeX has lots of short lines, so Overleaf gets calmer rules: at most one Enter celebration every few seconds, and short lines get a smaller celebration. A compile you start yourself (Ctrl/Cmd+S, Ctrl/Cmd+Enter or the Recompile button) celebrates over the PDF when it succeeds. The compile when you open a project doesn't.
 
-Your own Overleaf server
+**Your own Overleaf server**
 Many universities run their own Overleaf. Add its address in the settings (for example sharelatex.tum.de) and Firefox asks you to allow that one site. Sparkles then runs on its project pages too.
 
-Settings
+**Settings**
 Click the toolbar icon to switch Sparkles on or off and choose how many sparkles you get. The settings page lets you:
+
 - choose what celebrates: Enter, line wraps, successful compiles
 - turn off the popup words, the typing streak, the jackpot or the crumbs that fall when you delete
 - make sparkles fall below the line instead of rising above it
 - pick one colour palette
 - preview every effect
+
 If your system is set to reduce motion, Sparkles shows far fewer particles and skips the biggest effects.
 
-Privacy
+**Privacy**
 Sparkles never reads, stores or sends what you type. It only notices that a key was pressed (a character, Enter or Backspace) and where your cursor is on screen. In Overleaf it also checks whether the Recompile button is busy and whether the logs show an error count; it never reads the log or the PDF. It collects no data and makes no network requests.
 
-Unofficial
+**Unofficial**
 Sparkles is not made by or affiliated with Google or Overleaf. It depends on how their editors build their pages, so if either changes, it may stop working until it's updated.
 
-Open source under the MIT licence: https://github.com/sunjerry019/docs-sparkles
+Open source under the MIT licence: [github.com/sunjerry019/docs-sparkles](https://github.com/sunjerry019/docs-sparkles)
 ```
 
 ## Release notes (version 0.1.0)
