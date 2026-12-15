@@ -13,7 +13,7 @@ Units: distances in CSS px, speeds in px/s, accelerations in px/s², times in ms
 | `enabled` ⚙ | `true` | Master switch. |
 | `debug` ⚙ | `false` | Logs attach status and every Enter/wrap decision to the console (`[sparkles]` prefix). Users turn it on under Settings → Advanced. |
 | `intensity` ⚙ | `1` | Multiplies every particle count and `sparkle.maxAlive`. `1` is the tuned density; the settings slider goes from 0.25 to 2. |
-| `celebrateOn` ⚙ | `{ enter: true, wrap: true }` | Which line endings celebrate. |
+| `celebrateOn` ⚙ | `{ enter: true, wrap: true, compile: true }` | Which line endings celebrate, and (Overleaf) successful compiles the user started. |
 | `showWords` ⚙ | `true` | Popup words. `false` also removes the `wordPop` variant and the jackpot's word. |
 | `paletteLock` ⚙ | `null` | A palette name to always use, or `null` to rotate. |
 | `maxParticles` | `400` | Hard cap on all particles alive at once. Once reached, new particles are dropped. |
@@ -54,6 +54,21 @@ Every particle also gets random rotation, spin, and a 50% chance to twinkle. Tho
 | `minDropRatio` | `0.6` | The cursor must move down by at least this × its own height to count as a new line. |
 | `wrapMinLeftJumpRatio` | `1` | For a soft wrap, the cursor must also jump left by at least this × its height. |
 | `emptyLineXTolerancePx` | `3` | Enter that moves the cursor sideways by no more than this counts as an empty line, so no celebration. |
+
+## Per-site changes (Overleaf)
+
+`config.sites.overleaf`. LaTeX is written like code, with many short lines, so Enter is pressed far more often than in a Doc. Google Docs uses none of this.
+
+| Key | Default | Effect |
+|---|---|---|
+| `lineDone` | `{ enterCooldownMs: 4000 }` | Merged over `config.lineDone` for Overleaf only. Any key from the table above can go here. |
+| `enterTiers.shortLineRatio` | `10` | A line is "short" if the cursor moved left by less than this × its height on Enter (about 20 characters at Overleaf's default font; indentation doesn't count). Short lines get the **small** celebration. |
+| `enterTiers.quietMs` | `60000` | If nothing has celebrated for this long, any finished line gets the **big** celebration, short or not. |
+| `compile.userWindowMs` | `15000` | A compile counts as the user's if it starts within this long after Ctrl/Cmd+S, Ctrl/Cmd+Enter or a click on the Recompile button. Compiles on opening a project and auto-compile stay quiet. |
+| `compile.pollMs` | `300` | How often the compile button's state is checked. |
+| `compile.words` | `["compiled!", …]` | The word shown with a compile celebration (always shown unless words are off). |
+
+Remove `enterTiers` to give every Overleaf Enter the big celebration, as in Docs.
 
 ## Celebrations
 

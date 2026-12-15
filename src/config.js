@@ -12,7 +12,7 @@
     // Multiplies every particle count and sparkle.maxAlive. 1 = the tuned density.
     intensity: 1,
     // Which line endings celebrate.
-    celebrateOn: { enter: true, wrap: true },
+    celebrateOn: { enter: true, wrap: true, compile: true },
     // Popup words ("yay!") in celebrations. Off also disables the wordPop variant.
     showWords: true,
     // Palette name to always use, or null to rotate.
@@ -68,6 +68,25 @@
       wrapMinLeftJumpRatio: 1,
       // Enter on an empty line: caret x barely changes. Don't celebrate that.
       emptyLineXTolerancePx: 3,
+    },
+
+    // Per-site changes. Overleaf: LaTeX is written like code, with many short lines, so
+    // Enter is pressed far more often than in a Doc.
+    sites: {
+      overleaf: {
+        // Merged over lineDone above.
+        lineDone: { enterCooldownMs: 4000 },
+        // Enter after a short line gets the small celebration, unless nothing has
+        // celebrated for quietMs, in which case any finished line gets the big one.
+        // "Short" = the caret moved left by less than shortLineRatio caret heights
+        // (about 20 characters at Overleaf's default font; indentation doesn't count).
+        enterTiers: { shortLineRatio: 10, quietMs: 60000 },
+        // A successful compile that you started (Ctrl/Cmd+S, Ctrl/Cmd+Enter or the
+        // Recompile button) celebrates. A compile counts as yours if it starts within
+        // userWindowMs of that action, so the compile on opening a project and
+        // auto-compile stay quiet.
+        compile: { userWindowMs: 15000, pollMs: 300, words: ["compiled!", "it builds!", "no errors!", "📄✨", "ship it!"] },
+      },
     },
 
     // Line-complete celebrations. "big" = Enter, "small" = soft wrap.

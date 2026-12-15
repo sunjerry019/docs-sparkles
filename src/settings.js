@@ -18,6 +18,7 @@
     intensity: 1, // 0.25 .. 2
     celebrateEnter: true,
     celebrateWrap: true,
+    celebrateCompile: true,
     words: true,
     streak: true,
     jackpot: true,
@@ -59,6 +60,7 @@
     C.intensity = s.intensity;
     C.celebrateOn.enter = s.celebrateEnter;
     C.celebrateOn.wrap = s.celebrateWrap;
+    C.celebrateOn.compile = s.celebrateCompile;
     C.showWords = s.words;
     C.streak.enabled = s.streak;
     C.celebrate.jackpotChance = s.jackpot ? base.jackpotChance : 0;

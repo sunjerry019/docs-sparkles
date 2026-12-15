@@ -60,8 +60,35 @@ function codemirrorBundle() {
 }
 const FAKE_OVERLEAF = `<!DOCTYPE html><html><body style="margin:0;font:16px Arial">
 <input id="search" placeholder="Search" style="margin:8px">
-<div id="editor" style="width:420px;height:600px;margin:40px 100px;border:1px solid #ccc"></div>
+<div style="display:flex;gap:20px;margin:40px 100px">
+  <div id="editor" style="width:420px;height:600px;border:1px solid #ccc"></div>
+  <div style="width:300px">
+    <div class="toolbar toolbar-pdf">
+      <div class="compile-button-group"><button id="recompile" class="btn btn-primary">Recompile</button></div>
+      <button class="log-btn" id="logs">Logs</button>
+    </div>
+    <div class="pdf-viewer" style="height:500px;background:#eee"></div>
+  </div>
+</div>
 <style>#editor .cm-editor { height: 100%; }</style>
+<script>
+  // Mimics Overleaf's compile UI states (features/pdf-preview): the Recompile button is
+  // marked loading while compiling; errors show as a red badge on the logs button.
+  const btn = document.getElementById("recompile");
+  function fakeCompile(after, ms = 900) {
+    setTimeout(() => { btn.dataset.olLoading = "true"; btn.classList.add("button-loading"); btn.disabled = true; }, after);
+    setTimeout(() => { btn.dataset.olLoading = "false"; btn.classList.remove("button-loading"); btn.disabled = false; }, after + ms);
+  }
+  window.setCompileErrors = (on) => {
+    document.querySelector("#logs .badge")?.remove();
+    if (on) document.getElementById("logs").insertAdjacentHTML("beforeend", '<span class="badge bg-danger">2</span>');
+  };
+  fakeCompile(1200); // the compile Overleaf runs when a project opens
+  btn.addEventListener("click", () => fakeCompile(150));
+  document.addEventListener("keydown", (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key === "s") { e.preventDefault(); fakeCompile(150); }
+  });
+</script>
 <script src="/cm-bundle.js"></script></body></html>`;
 
 const failures = [];
@@ -209,6 +236,49 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     const caretMovedDown = olLogs.slice(mark).some((l) => l.includes("movedDown: true"));
     check(tooltip && caretMovedDown && !olLogs.slice(mark).some((l) => l.includes("celebrate")),
       "Enter that accepts a multi-line autocomplete snippet does not celebrate");
+
+    // Overleaf tiers: after a recent celebration a short line gets the small one; a longer
+    // line still gets the big one (once the 4 s Overleaf cooldown has passed).
+    await wait(4200);
+    mark = olLogs.length;
+    await ol.keyboard.type("\\item x", { delay: 30 });
+    await ol.keyboard.press("Enter");
+    await wait(300);
+    check(olLogs.slice(mark).some((l) => l.includes("celebrate small")), "Overleaf: Enter after a short line gets the small celebration");
+    await wait(4200);
+    mark = olLogs.length;
+    await ol.keyboard.type("a longer line of LaTeX text here", { delay: 15 });
+    await ol.keyboard.press("Enter");
+    await wait(300);
+    check(olLogs.slice(mark).some((l) => l.includes("celebrate big")), "Overleaf: Enter after a longer line gets the big celebration");
+    mark = olLogs.length;
+    await ol.keyboard.type("too soon", { delay: 15 });
+    await ol.keyboard.press("Enter");
+    await wait(300);
+    check(!olLogs.slice(mark).some((l) => l.includes("celebrate")), "Overleaf: Enter within the 4 s cooldown doesn't celebrate");
+
+    // Compiles: the one on opening the project stays quiet; one the user starts celebrates;
+    // one with errors doesn't.
+    check(olLogs.some((l) => l.includes("compile finished")) && !olLogs.some((l) => l.includes("compiled!") ), "the compile on opening a project was seen");
+    const openCompile = olLogs.filter((l) => l.includes("compile started"));
+    check(openCompile.length >= 1 && openCompile[0].includes("byUser: false"), `the compile on opening a project isn't counted as the user's: ${openCompile[0]}`);
+    mark = olLogs.length;
+    await ol.click(".cm-content");
+    await ol.keyboard.press("ControlOrMeta+s");
+    await wait(1800);
+    check(olLogs.slice(mark).some((l) => l.includes("compile started") && l.includes("byUser: true")) &&
+      olLogs.slice(mark).some((l) => l.includes("celebrate big")), "a successful compile started with Ctrl/Cmd+S celebrates");
+    await ol.evaluate(() => setCompileErrors(true));
+    mark = olLogs.length;
+    await ol.click("#recompile");
+    await wait(1800);
+    check(olLogs.slice(mark).some((l) => l.includes("compile finished")) && !olLogs.slice(mark).some((l) => l.includes("celebrate big")),
+      "a compile with errors doesn't celebrate");
+    await ol.evaluate(() => setCompileErrors(false));
+    mark = olLogs.length;
+    await ol.click("#recompile");
+    await wait(1800);
+    check(olLogs.slice(mark).some((l) => l.includes("celebrate big")), "a successful compile started with the Recompile button celebrates");
 
     mark = olLogs.length;
     await ol.click("#search");

@@ -18,6 +18,25 @@ Overleaf's editor is CodeMirror 6. The facts below come from Overleaf's open-sou
 
 Both Overleaf's code editor and its Visual Editor are CodeMirror 6, so both should work. Line wrapping is on by default in Overleaf, so long lines produce the small "wrap" celebration.
 
+## Calmer Enter celebrations
+
+LaTeX is written like code, so Enter is pressed far more often than in a Doc. On Overleaf only (`config.sites.overleaf`, see [tuning.md](tuning.md#per-site-changes-overleaf)):
+
+- **Cooldown:** 4 s between Enter celebrations instead of 1.5 s.
+- **Short lines** (less than about 20 characters, not counting indentation) get the **small** celebration.
+- **After a quiet minute** with no celebration, any finished line gets the **big** one again.
+
+## Compile celebrations
+
+A successful compile **that the user started** gets a big celebration over the PDF with a word like "compiled!".
+
+- **Started by the user** means the compile began within 15 s of Ctrl/Cmd+S, Ctrl/Cmd+Enter, or a click in the Recompile button group. The compile Overleaf runs on opening a project, and auto-compile, have no such action, so they stay quiet.
+- **Compiling** is read from the Recompile button: `.compile-button-group [data-ol-loading="true"]` (or `.button-loading`), checked every 300 ms while the tab is visible.
+- **Success** is read when it finishes: no red badge (`.log-btn .badge.bg-danger`) on the logs button, the logs button not disabled (that means the compile failed outright), and, with the logs view open, no error entries (`.log-entry-header-text-error`). Warnings still count as success.
+- It reads element states only, never the log text or the PDF.
+
+The debug log shows `compile started { byUser }` and `compile finished { result, byUser, celebrate }`. The `inventory` line also says whether the compile and logs buttons were found (`compileButton`, `logsButton`).
+
 ## Reading the debug log
 
 With debug logging on (Settings → Advanced), open a project, open the console (Cmd+Opt+K in Firefox) and filter `[sparkles`:
@@ -40,6 +59,9 @@ The `inventory` line appears about 4 seconds after load. It tells you which edit
 | `listening…` appears but typing does nothing | Keys no longer target `.cm-content` | Inspect `document.activeElement` while typing and update `CONTENT`. |
 | `caret source: selection` all the time | The drawn caret's class changed | Find the blinking cursor in the inspector and update `PRIMARY_CARET`. The fallback keeps things working meanwhile. |
 | Enter in autocomplete celebrates | The autocomplete tooltip class changed | Update the selector in `autocompleteOpen()`. |
+| Compiles never celebrate; `inventory` shows `compileButton: false` | The compile button changed | Find the Recompile button in the inspector and update `isCompiling()` (it needs a marker that is only present while compiling). |
+| Compiles with errors celebrate | The error badge changed | Update `compileResult()`. |
+| No `compile started` lines at all | Same as above, or the compile ran in a detached PDF window | Detached PDF windows aren't watched. |
 | Wrong celebrations after scrolling | Scroll container changed | Update the `.cm-editor` / `.cm-scroller` lookup in `scrollTop()` in `overleaf.js`. |
 
 ## Your own Overleaf server

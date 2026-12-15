@@ -37,10 +37,15 @@
       if (kind === "char") effects().sparkle(caret, info);
       else if (kind === "delete" && C.deleteSparkles) effects().crumble(caret);
     },
-    onLineDone(how, caret) {
+    onLineDone(how, caret, info = {}) {
       if (!C.enabled || !C.celebrateOn[how === "enter" ? "enter" : "wrap"]) return;
       // Celebrate where the finished line ended, not where the new one starts.
-      effects().celebrate(caret.x, caret.y + caret.h / 2, how === "enter" ? "big" : "small");
+      effects().celebrate(caret.x, caret.y + caret.h / 2, info.size || (how === "enter" ? "big" : "small"));
+    },
+    // Overleaf: a compile the user started has succeeded. `at` = { x, y } in viewport px.
+    onCompiled(at, word) {
+      if (!C.enabled || !C.celebrateOn.compile) return;
+      effects().celebrate(at.x, at.y, "big", { word });
     },
   });
 

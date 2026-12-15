@@ -8,8 +8,9 @@
 // readCaret() -> { x, y, h } in viewport pixels, or null
 // scrollTop(e) -> current scroll offset of the editor's scroll container (e = the keydown)
 // handlers.onType(kind, caret, { repeat })  kind: "char" | "enter" | "delete"
-// handlers.onLineDone(how, caretBefore)     how:  "enter" | "wrap"
+// handlers.onLineDone(how, caretBefore, { size })  how: "enter" | "wrap"; size: "big" | "small"
 // isEnterAllowed() -> false to skip celebrating this Enter (e.g. it accepted an autocomplete)
+// site -> optional per-site config (config.sites.<name>): `lineDone` overrides and `enterTiers`
 //
 // Never reads or stores typed text: only the kind of key and the caret position.
 (() => {
@@ -45,10 +46,25 @@
     };
   }
 
-  function createLineDetector({ readCaret, scrollTop, handlers, isEnterAllowed = () => true }) {
-    let lastEnterAt = 0;
-    let lastWrapAt = 0;
+  function createLineDetector({ readCaret, scrollTop, handlers, isEnterAllowed = () => true, site = null }) {
+    // -Infinity, not 0: performance.now() starts at page load, so 0 would put the first
+    // seconds after opening a document inside the cooldown.
+    let lastEnterAt = -Infinity;
+    let lastWrapAt = -Infinity;
+    let lastCelebrationAt = -Infinity;
     let loggedTiming = false;
+    // Read on every key so config changes apply live.
+    const rules = () => (site && site.lineDone ? { ...C.lineDone, ...site.lineDone } : C.lineDone);
+
+    // Enter is "big" unless the site has tiers, the line was short, and something
+    // celebrated recently.
+    function enterSize(dx, h, now) {
+      const tiers = site && site.enterTiers;
+      if (!tiers) return { size: "big" };
+      const short = -dx < tiers.shortLineRatio * h;
+      const quiet = now - lastCelebrationAt > tiers.quietMs;
+      return { size: short && !quiet ? "small" : "big", short, quiet };
+    }
 
     return function onKeydown(e) {
       const kind = classify(e);
@@ -70,7 +86,8 @@
           const h = after.h || 16;
           const dy = after.y + scrollTop(e) - (before.y + beforeScroll);
           const dx = after.x - before.x;
-          const movedDown = dy > C.lineDone.minDropRatio * h;
+          const R = rules();
+          const movedDown = dy > R.minDropRatio * h;
           const now = performance.now();
 
           if (C.debug && !loggedTiming) {
@@ -79,20 +96,23 @@
           }
 
           if (kind === "enter") {
-            const emptyLine = Math.abs(dx) <= C.lineDone.emptyLineXTolerancePx;
-            const ok = movedDown && !emptyLine && !e.repeat && enterAllowed && now - lastEnterAt > C.lineDone.enterCooldownMs;
-            SPK.log("enter", { dx: Math.round(dx), dy: Math.round(dy), h: Math.round(h), movedDown, emptyLine, repeat: e.repeat, enterAllowed, celebrate: ok });
+            const emptyLine = Math.abs(dx) <= R.emptyLineXTolerancePx;
+            const ok = movedDown && !emptyLine && !e.repeat && enterAllowed && now - lastEnterAt > R.enterCooldownMs;
+            const tier = ok ? enterSize(dx, h, now) : {};
+            SPK.log("enter", { dx: Math.round(dx), dy: Math.round(dy), h: Math.round(h), movedDown, emptyLine, repeat: e.repeat, enterAllowed, celebrate: ok, ...tier });
             if (ok) {
               lastEnterAt = now;
-              handlers.onLineDone("enter", before);
+              lastCelebrationAt = now;
+              handlers.onLineDone("enter", before, { size: tier.size });
             }
           } else if (kind === "char" && movedDown) {
-            const jumpedLeft = dx < -C.lineDone.wrapMinLeftJumpRatio * h;
-            const ok = jumpedLeft && now - lastWrapAt > C.lineDone.wrapCooldownMs;
+            const jumpedLeft = dx < -R.wrapMinLeftJumpRatio * h;
+            const ok = jumpedLeft && now - lastWrapAt > R.wrapCooldownMs;
             SPK.log("wrap?", { dx: Math.round(dx), dy: Math.round(dy), h: Math.round(h), jumpedLeft, celebrate: ok });
             if (ok) {
               lastWrapAt = now;
-              handlers.onLineDone("wrap", before);
+              lastCelebrationAt = now;
+              handlers.onLineDone("wrap", before, { size: "small" });
             }
           }
         })

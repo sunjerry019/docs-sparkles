@@ -249,7 +249,8 @@
     // --- Celebrations -------------------------------------------------------
 
     // size: "big" (Enter) | "small" (soft wrap)
-    celebrate(x, y, size) {
+    // opts.word: use this text whenever the variant shows a word, and always show one.
+    celebrate(x, y, size, opts = {}) {
       const heat = this.currentHeat();
       let name = C.debugForceVariant;
       if (!name || !VARIANTS[name]) {
@@ -258,7 +259,14 @@
       this.lastVariant = name;
       SPK.log(`celebrate ${size}: ${name} (heat ${Math.round(heat * 100)}%)`);
 
-      VARIANTS[name].call(this, x, y, size, C.celebrate[size], 1 + heat * C.streak.celebrationBoost);
+      this.wordOverride = opts.word || null;
+      this.wordShown = false;
+      try {
+        VARIANTS[name].call(this, x, y, size, C.celebrate[size], 1 + heat * C.streak.celebrationBoost);
+        if (this.wordOverride && !this.wordShown) this.word(x, y - rand(14, 24), size === "big" ? rand(22, 30) : rand(14, 18));
+      } finally {
+        this.wordOverride = null;
+      }
 
       if (name === "jackpot") this.changePalette("jackpot");
       else if (chance(C.celebrate.paletteChangeChance)) this.changePalette("celebration");
@@ -339,6 +347,8 @@
 
     word(x, y, px, text = null, color = null) {
       if (!C.showWords) return;
+      this.wordShown = true;
+      if (!text && this.wordOverride) text = this.wordOverride;
       if (!text) {
         text = pickFresh(C.words, this.lastWord);
         this.lastWord = text;

@@ -5,7 +5,7 @@
 A browser extension that adds a little joy to writing in Google Docs and Overleaf:
 
 - **Sparkles while you type.** A few small sparkles rise from your cursor with each key you press. They float up and away from the line, so they don't cover what you just wrote.
-- **A silent "bing, yay!" when you finish a line.** Press Enter at the end of a line, or let a line wrap on its own, and you get a small celebration: a ring, a star burst, confetti, fireworks or a word like "nice!".
+- **A silent "bing, yay!" when you finish a line.** Press Enter at the end of a line, or let a line wrap on its own, and you get a small celebration: a ring, a star burst, confetti, fireworks or a word like "nice!". In Overleaf, a compile you start that succeeds celebrates too, and short LaTeX lines get a smaller celebration so it doesn't get too busy.
 - **Never quite the same twice.** Effects, colours and words are picked at random. Colour palettes change every few hundred characters, typing fast builds a streak that makes sparkles bigger and brighter, and about 1 in 50 Enter presses hits a rare jackpot.
 
 There is no sound.
@@ -41,7 +41,7 @@ Chrome may show a warning about `browser_specific_settings`. That entry is for F
 
 Click the Sparkles icon in the toolbar to switch it on or off and change the amount of sparkles. **All settings…** opens the full settings page, where you can:
 
-- choose whether Enter, line wraps or both celebrate
+- choose whether Enter, line wraps and (in Overleaf) successful compiles celebrate
 - add your own Overleaf server (for example a university's), which your browser will ask you to allow
 - turn off the popup words, the typing streak, the jackpot or the crumbs that fall when you delete
 - make sparkles fall below the line instead of rising above it
