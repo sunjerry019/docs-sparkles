@@ -150,6 +150,9 @@ The notes below are the original plan:
 ### Monaco: vscode.dev / github.dev (optional)
 Those run VS Code's editor (Monaco) in the browser. Keys go to a hidden `textarea.inputarea`; the caret is `.monaco-editor .cursor`. A Monaco adapter costs about the same as Overleaf and also covers other Monaco-based sites.
 
+### Safari (decided against for now, 2026-12-15)
+Firefox and Chrome (which also covers Edge, Brave and other Chromium browsers) are enough. A Safari version that stays installed for other people needs the Apple Developer Program (US$99/year); the free route is a temporary extension that Safari removes after 24 hours or on quit. Details, and the small code changes it would need: [safari-distribution.md](../research/safari-distribution.md).
+
 ### Desktop VS Code (separate project, later)
 - Browser extensions don't run in desktop VS Code, and its API doesn't let an extension draw over the editor.
 - The only overlay route is text decorations at a document position, refreshed on a timer with animated images as backgrounds. "Power Mode" works this way; it's possible but hacky.
