@@ -24,10 +24,10 @@ Sparkles while you type in Google Docs and Overleaf, and a little celebration wh
 
 ## Description
 
-AMO's description field supports a subset of Markdown: bold, italic, links, blockquotes, code and lists (no headings or images).
+AMO's description field supports a subset of Markdown: bold, italic, links, blockquotes, code and lists (no headings or images). AMO recommends about 250 characters and says the first 250 should hold the most important points, so the opening paragraph is a self-contained summary (about 250 characters) and the rest is detail.
 
 ```
-Sparkles adds a little joy to writing in Google Docs and Overleaf.
+Sparkles adds a little joy to writing in Google Docs and Overleaf: small sparkles rise from your cursor as you type, and finishing a line sets off a silent celebration, different every time. It never reads what you type and collects no data.
 
 **Sparkles while you type**
 A few small sparkles rise from your cursor with each key you press. They float up and away from the line, so they don't cover what you just wrote.
