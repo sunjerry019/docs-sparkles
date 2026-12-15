@@ -64,6 +64,14 @@ Sparkles is not made by or affiliated with Google or Overleaf. It depends on how
 Open source under the MIT licence: [github.com/sunjerry019/docs-sparkles](https://github.com/sunjerry019/docs-sparkles)
 ```
 
+## Release notes (version 0.1.1, not uploaded yet)
+
+Add to this list until the next upload.
+
+```
+Clearer wording for the "Rare jackpot" setting.
+```
+
 ## Release notes (version 0.1.0)
 
 ```
@@ -125,7 +133,7 @@ No test account is included: Google Docs and Overleaf are both free to sign up f
 
 - [ ] Quick live check on the newest code: a few lines typed in a Google Doc (Enter and a wrap), and one Cmd+S compile on Overleaf or TUM.
 - [ ] Make the GitHub repo public, so the homepage, support and source links work.
-- [ ] `npm test && npm run lint && npm run build`; upload `web-ext-artifacts/sparkles_typing_confetti-0.1.0.zip`.
+- [ ] `npm test && npm run lint && npm run build`; upload `web-ext-artifacts/sparkles_typing_confetti-<version>.zip`.
 - [ ] On the form: listed, Firefox only (untick Android), paste the sections above.
 - [ ] Screenshots.
 - [ ] After approval: put the AMO link and a screenshot in the README (step 7).

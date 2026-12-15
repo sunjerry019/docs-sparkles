@@ -113,7 +113,7 @@ Before the first AMO upload:
 - [x] **Icons:** `icons/sparkles.svg` is the source; PNGs at 16/32 (toolbar) and 48/96/128 (add-on). Re-render the PNGs if the SVG changes.
 - [x] **`debug: false`** (users can turn it on under Settings → Advanced).
 - [x] **Minimum version:** desktop 140 (includes ESR), `gecko_android` 142. Lint: 0 errors, 1 expected warning (`background.service_worker` is ignored by Firefox).
-- [x] **Version:** `0.1.0` for the first release.
+- [x] **Version:** `0.1.0` for the first release (uploaded to AMO 2026-12-15). The code is now at `0.1.1`; AMO never accepts the same version twice.
 - [x] **Name:** "Sparkles – typing confetti" (site-neutral). Google Docs and Overleaf are mentioned only in the description; no logos, and the listing says it is unofficial (not affiliated with Google or Overleaf).
 - [x] **Listing text:** drafted in `docs/amo-listing.md` (summary, description, release notes, form fields). Screenshots or GIF still to record. Description, and a privacy line saying it never reads or stores the text you type and collects no data.
 - [x] **Reviewer notes** (in `docs/amo-listing.md`): explain the optional `https://*/*` / `http://*/*` host permissions. They are never requested as a whole: the settings page asks for one self-hosted Overleaf server at a time, and only `/project/*` pages get the content scripts. Also explain the `scripting` permission (registering those scripts) and the background script (keeps registrations in sync).
