@@ -2,7 +2,7 @@
 
 *Sparkles – typing confetti*. An unofficial add-on, not made by or affiliated with Google or Overleaf.
 
-**[Get it for Firefox](https://addons.mozilla.org/firefox/addon/sparkles-typing-confetti/)**
+[<img src="docs/images/get-the-addon-firefox.svg" alt="Get the add-on for Firefox" height="60">](https://addons.mozilla.org/firefox/addon/sparkles-typing-confetti/)
 
 A browser extension that adds a little joy to writing in Google Docs and Overleaf:
 
