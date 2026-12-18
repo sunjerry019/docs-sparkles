@@ -6,8 +6,9 @@
   "scripts": {
     "test": "node tests/smoke.js",
     "test:e2e": "node tests/e2e.js",
-    "lint": "web-ext lint --source-dir . --ignore-files \".agent\" \".agent/**\" docs \"docs/**\" logs \"logs/**\" tests \"tests/**\" playground \"playground/**\" package.json package-lock.json",
-    "build": "web-ext build --overwrite-dest --ignore-files \".agent\" \".agent/**\" docs \"docs/**\" logs \"logs/**\" tests \"tests/**\" playground \"playground/**\" package.json package-lock.json"
+    "lint": "web-ext lint --source-dir . --ignore-files \".agent\" \".agent/**\" docs \"docs/**\" logs \"logs/**\" tests \"tests/**\" playground \"playground/**\" scripts \"scripts/**\" package.json package-lock.json",
+    "build": "web-ext build --overwrite-dest --ignore-files \".agent\" \".agent/**\" docs \"docs/**\" logs \"logs/**\" tests \"tests/**\" playground \"playground/**\" scripts \"scripts/**\" package.json package-lock.json",
+    "build:chrome": "node scripts/build-chrome.js"
   },
   "devDependencies": {
     "@codemirror/autocomplete": "^6.20.4",

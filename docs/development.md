@@ -66,7 +66,9 @@ src/content.js  ← SPK.settings.load() / onChange()
 
 `chrome://extensions` → Developer mode → **Load unpacked** → this folder. Chrome ignores `browser_specific_settings` with a harmless warning. The extension APIs are reached via `globalThis.browser ?? globalThis.chrome`.
 
-`npm run test:e2e` exercises the unpacked extension in headless Chromium against a **fake** Docs page and a real CodeMirror 6 editor. It has **not** been tried on real Google Docs or Overleaf in Chrome.
+`npm run test:e2e` exercises the unpacked extension in headless Chromium against a **fake** Docs page and a real CodeMirror 6 editor. Real Google Docs, Overleaf and a self-hosted Overleaf server were checked by hand in Chrome Canary on 2026-12-18.
+
+**Chrome Web Store package:** `npm run build:chrome` ([scripts/build-chrome.js](../scripts/build-chrome.js)) copies the runtime files to `web-ext-artifacts/chrome/` with a Chrome-only manifest (no `browser_specific_settings`, and `background` reduced to `service_worker`), then zips it as `web-ext-artifacts/sparkles-chrome-<version>.zip`. Load `web-ext-artifacts/chrome/` with **Load unpacked** to check the exact upload, or run the end-to-end tests against it with `SPARKLES_EXT_DIR=web-ext-artifacts/chrome npm run test:e2e`. If you add a new top-level folder the extension needs at runtime, add it to `INCLUDE` in that script. The store texts are in [chrome-web-store.md](chrome-web-store.md).
 
 `manifest.json` lists both `background.scripts` (used by Firefox) and `background.service_worker` (used by Chrome). Each browser ignores the other's key; `background.js` loads `sites.js` with `importScripts` when it runs as a service worker.
 

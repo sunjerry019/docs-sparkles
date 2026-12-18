@@ -40,10 +40,12 @@ A temporary add-on is removed when Firefox restarts. To keep it installed in Fir
 
 ### Chrome
 
+A Chrome Web Store listing is on its way. Until then, you can install it from source:
+
 1. Download or clone this repository.
 2. Go to `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and pick the repository folder.
 
-Chrome may show a warning about `browser_specific_settings`. That entry is for Firefox and can be ignored. Chrome support has only been tested against a simulated Google Docs page and a standalone CodeMirror editor so far, so please open an issue if something doesn't work.
+Chrome may show a warning about `browser_specific_settings`. That entry is for Firefox and can be ignored (`npm run build:chrome` makes a copy without it). It works in Chrome on Google Docs, Overleaf and self-hosted Overleaf; other Chromium browsers such as Edge and Brave should work the same way but haven't been tried.
 
 ## Settings
 
@@ -89,7 +91,8 @@ Quick commands (after `npm install`, which installs the dev tools only):
 npm test           # smoke test of the effects engine and settings (Node)
 npm run test:e2e   # loads the extension in headless Chromium
 npm run lint       # Mozilla's add-on linter
-npm run build      # packaged add-on zip in web-ext-artifacts/
+npm run build      # Firefox add-on zip in web-ext-artifacts/
+npm run build:chrome  # Chrome Web Store zip in web-ext-artifacts/
 ```
 
 To preview every effect without Google Docs or Overleaf, open `playground/index.html` in a browser.

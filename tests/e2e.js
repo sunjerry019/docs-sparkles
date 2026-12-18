@@ -16,7 +16,8 @@ const fs = require("fs");
 const os = require("os");
 const path = require("path");
 
-const EXT = path.resolve(__dirname, "..");
+// SPARKLES_EXT_DIR tests another copy, e.g. web-ext-artifacts/chrome from `npm run build:chrome`.
+const EXT = path.resolve(process.env.SPARKLES_EXT_DIR || path.join(__dirname, ".."));
 // Chrome derives an unpacked extension's ID from the absolute path of its folder.
 const EXT_ID = [...crypto.createHash("sha256").update(EXT).digest("hex").slice(0, 32)]
   .map((c) => String.fromCharCode(97 + parseInt(c, 16)))
