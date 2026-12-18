@@ -87,6 +87,9 @@ All Google Docs-specific code lives in `adapters/gdocs.js`. Another site later =
 5. **Polish:** reduced motion, options page, performance check on a long document. *Done 2026-12-14: settings page + popup, debug off by default, synthetic perf check (60 fps at 4× CPU throttle). A long real Doc is still to be checked by the user.*
 6. **Packaging** (below).
 7. **README** Write a README to the root of the repo. *Done: AMO link (https://addons.mozilla.org/en-US/firefox/addon/sparkles-typing-confetti/, approved 2026-12-18), name and an Overleaf screenshot added. A typing GIF would still be nice.*
+   - **"Get the add-on" button:** Mozilla's official badge, saved as `docs/images/get-the-addon-firefox.svg`.
+     - Guidelines: https://extensionworkshop.com/documentation/publish/promoting-your-extension/ (save the image, link it to the AMO listing)
+     - SVG source: https://blog.mozilla.org/addons/files/2020/04/get-the-addon-fx-apr-2020.svg (PNG versions at 172×60 and 129×45 are on the guidelines page)
 
 ## Chrome compatibility
 The same code should run in Chrome with small adjustments:
