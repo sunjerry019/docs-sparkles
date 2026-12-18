@@ -2,6 +2,8 @@
 
 *Sparkles – typing confetti*. An unofficial add-on, not made by or affiliated with Google or Overleaf.
 
+**[Get it for Firefox](https://addons.mozilla.org/en-US/firefox/addon/sparkles-typing-confetti/)**
+
 A browser extension that adds a little joy to writing in Google Docs and Overleaf:
 
 - **Sparkles while you type.** A few small sparkles rise from your cursor with each key you press. They float up and away from the line, so they don't cover what you just wrote.
@@ -9,6 +11,8 @@ A browser extension that adds a little joy to writing in Google Docs and Overlea
 - **Never quite the same twice.** Effects, colours and words are picked at random. Colour palettes change every few hundred characters, typing fast builds a streak that makes sparkles bigger and brighter, and about 1 in 50 big celebrations is a rare jackpot.
 
 There is no sound.
+
+![Sparkles celebrating a successful compile in Overleaf](docs/screenshots/6-it_builds.png)
 
 ## Privacy
 
@@ -20,15 +24,19 @@ It only runs on Google Docs documents (`https://docs.google.com/document/*`), Ov
 
 ### Firefox
 
-A listing on Mozilla Add-ons is on its way. Until then, you can install it from source:
+Install it from [Mozilla Add-ons](https://addons.mozilla.org/en-US/firefox/addon/sparkles-typing-confetti/). It updates automatically. Then open a Google Doc or an Overleaf project and start typing. If nothing happens, click the puzzle-piece icon and allow Sparkles on that site.
+
+Requires Firefox 140 or later.
+
+#### From source
+
+To try changes before they're released:
 
 1. Download or clone this repository.
 2. Go to `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on…** and pick `manifest.json`.
 3. Open a Google Doc or an Overleaf project and start typing. If nothing happens, click the puzzle-piece icon and allow Sparkles on that site.
 
 A temporary add-on is removed when Firefox restarts. To keep it installed in Firefox Developer Edition or Nightly, see [docs/development.md](docs/development.md#install-permanently-developer-edition).
-
-Requires Firefox 140 or later.
 
 ### Chrome
 

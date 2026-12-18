@@ -1,5 +1,7 @@
 # Mozilla Add-ons (AMO) listing
 
+Live at https://addons.mozilla.org/en-US/firefox/addon/sparkles-typing-confetti/ (0.1.0, approved 2026-12-18).
+
 Text to paste into the AMO submission form for **Sparkles – typing confetti**, one section per form field. Kept here so the listing and the code can be updated together. This file is not part of the packaged add-on (`docs/` is excluded from `npm run build`).
 
 When something user-visible changes, update the description and the privacy text here and in the [README](../README.md) together, so they never disagree.

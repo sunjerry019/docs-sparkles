@@ -86,7 +86,7 @@ All Google Docs-specific code lives in `adapters/gdocs.js`. Another site later =
 4. **Variety:** all celebration variants, palettes, typing streak, jackpot.
 5. **Polish:** reduced motion, options page, performance check on a long document. *Done 2026-12-14: settings page + popup, debug off by default, synthetic perf check (60 fps at 4× CPU throttle). A long real Doc is still to be checked by the user.*
 6. **Packaging** (below).
-7. **README** Write a README to the root of the repo. *Drafted before packaging; after step 6, add the Mozilla Add-ons link, the final name and a screenshot or GIF.*
+7. **README** Write a README to the root of the repo. *Done: AMO link (https://addons.mozilla.org/en-US/firefox/addon/sparkles-typing-confetti/, approved 2026-12-18), name and an Overleaf screenshot added. A typing GIF would still be nice.*
 
 ## Chrome compatibility
 The same code should run in Chrome with small adjustments:
@@ -103,6 +103,8 @@ The same code should run in Chrome with small adjustments:
 - **Permanent:** either sign it as an "unlisted" add-on on addons.mozilla.org (free, not published), or use Firefox Developer Edition / Nightly with `xpinstall.signatures.required` = false.
 
 ## Publishing (step 6)
+**Released:** 0.1.0 approved on AMO 2026-12-18: https://addons.mozilla.org/en-US/firefox/addon/sparkles-typing-confetti/
+
 Decision (2026-12-14): publish **listed on addons.mozilla.org (AMO)**, source on **GitHub**, under the **MIT** licence (already in `LICENSE`). Release Firefox won't install unsigned add-ons, so GitHub alone only reaches Developer Edition/Nightly users. Chrome Web Store only after Chrome is actually tested.
 
 Decision (2026-12-15): also publish on the **Chrome Web Store** (the one-time US$5 developer fee is fine), after the AMO release has settled: test in real Chrome first (Docs, Overleaf, Cmd+S, a custom server), add `npm run build:chrome` with a Chrome-only manifest, fill in the store's permission justifications and privacy form, and make a 440×280 promo tile.
@@ -115,9 +117,9 @@ Before the first AMO upload:
 - [x] **Minimum version:** desktop 140 (includes ESR), `gecko_android` 142. Lint: 0 errors, 1 expected warning (`background.service_worker` is ignored by Firefox).
 - [x] **Version:** `0.1.0` for the first release (uploaded to AMO 2026-12-15). The code is now at `0.1.1`; AMO never accepts the same version twice.
 - [x] **Name:** "Sparkles – typing confetti" (site-neutral). Google Docs and Overleaf are mentioned only in the description; no logos, and the listing says it is unofficial (not affiliated with Google or Overleaf).
-- [x] **Listing text:** drafted in `docs/amo-listing.md` (summary, description, release notes, form fields). Screenshots or GIF still to record. Description, and a privacy line saying it never reads or stores the text you type and collects no data.
+- [x] **Listing text:** drafted in `docs/amo-listing.md` (summary, description, release notes, form fields). Screenshots in `docs/screenshots/`. Description, and a privacy line saying it never reads or stores the text you type and collects no data.
 - [x] **Reviewer notes** (in `docs/amo-listing.md`): explain the optional `https://*/*` / `http://*/*` host permissions. They are never requested as a whole: the settings page asks for one self-hosted Overleaf server at a time, and only `/project/*` pages get the content scripts. Also explain the `scripting` permission (registering those scripts) and the background script (keeps registrations in sync).
-- [ ] Source is plain unminified JS with no build step, so no separate source upload is needed for review.
+- [x] Source is plain unminified JS with no build step, so no separate source upload is needed for review.
 
 ## Roadmap after the first release
 Decided 2026-12-14. Order: finish steps 5–7 for Google Docs and publish, then Overleaf, then (optionally) Monaco, then desktop VS Code as a separate project. **Changed 2026-12-15:** Overleaf (with custom servers) was moved before the first release.
