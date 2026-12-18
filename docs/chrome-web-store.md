@@ -61,7 +61,7 @@ Also for Firefox: https://addons.mozilla.org/firefox/addon/sparkles-typing-confe
 | Language | English |
 | Store icon | `icons/icon-128.png` |
 | Screenshots | Up to 5, 1280×800. From [screenshots/](screenshots/), in this order: `1-typing.png`, `2-line-done.png`, `6-it_builds.png`, `4-jackpot.png`, `5-settings.png` (retake `5-settings.png` first if the settings page has changed). |
-| Small promo tile (440×280, required) | `screenshots/chrome-promo-tile.png`. Rendered with the real effects engine: the logo, "Sparkles", "typing confetti", and a sparkle puff rising from a cursor. |
+| Small promo tile (440×280, required) | `screenshots/chrome-promo-tile.png`. Rendered with the real effects engine by [asset-generators/promo-tile.js](asset-generators/README.md): the logo, "Sparkles", "typing confetti", and a sparkle puff rising from a cursor. |
 | Marquee promo tile (1400×560) | Optional; skip. |
 | Homepage URL | `https://github.com/sunjerry019/docs-sparkles` |
 | Support URL | `https://github.com/sunjerry019/docs-sparkles/issues` |

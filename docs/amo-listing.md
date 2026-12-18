@@ -98,7 +98,7 @@ First release: typing sparkles and line celebrations in Google Docs and Overleaf
 
 ## Screenshots
 
-In [screenshots/](screenshots/), 1280×800. `6-it_builds.png` is from live Overleaf; the others are rendered from the playground (`playground/index.html`) in headless Chromium with the panel hidden. Upload in this order, with these captions:
+In [screenshots/](screenshots/), 1280×800. `6-it_builds.png` is from live Overleaf; the others are rendered from the playground by [asset-generators/store-screenshots.js](asset-generators/README.md). Upload in this order, with these captions:
 
 | File | Caption |
 | --- | --- |

@@ -9,6 +9,7 @@ A Firefox extension for Google Docs and Overleaf, including self-hosted Overleaf
 | [overleaf.md](overleaf.md) | understand or fix the Overleaf adapter, and how users add their own Overleaf server |
 | [development.md](development.md) | preview effects in the playground; load, debug, lint or install the extension; add a new shape, effect or site |
 | [amo-listing.md](amo-listing.md) | the Mozilla Add-ons listing text, reviewer notes and upload checklist |
+| [asset-generators/](asset-generators/README.md) | remake the icons, store screenshots or Chrome promo tile |
 | [chrome-web-store.md](chrome-web-store.md) | the Chrome Web Store listing text, permission justifications, promo tile and upload checklist |
 
 The original plan, with the decisions behind it, is in [`.agent/plans/sparkles-extension.md`](../.agent/plans/sparkles-extension.md).
