@@ -108,17 +108,15 @@ Not needed when no data is collected. If the form insists, use `https://github.c
 
 ## Test instructions tab (for reviewers)
 
+The form allows at most **500 characters**. The text below is 413 characters; with the test Doc link pasted in place of `<TEST DOC LINK>` it comes to 494. Paste the link on the form only, not in this file. If the link changes length, recount before submitting.
+
 ```
-No account is needed to see the effects: open the extension's options page and use the preview buttons.
+No account needed to see the effects: options page > preview buttons.
 
-Google Docs: open any document (any Google account), type, and press Enter at the end of a line for a celebration.
-Overleaf: open any project on overleaf.com (free account), type in the editor, and press Ctrl/Cmd+S to recompile; a successful compile celebrates over the PDF.
-Self-hosted Overleaf: options page → "Your own Overleaf server" → enter a server address → allow the single-site permission prompt.
-
-The code is plain, unminified JavaScript with no dependencies and no build step: https://github.com/sunjerry019/docs-sparkles
+Google Docs: open any doc, e.g. this test doc (anyone can edit): <TEST DOC LINK>. Type, press Enter at the end of a line.
+Overleaf: open a project (free account), type, press Ctrl/Cmd+S; a successful compile celebrates over the PDF.
+Self-hosted Overleaf: options page > "Your own Overleaf server" > add an address > allow the one-site prompt.
 ```
-
-You can add the shared test Doc link here too, as for Mozilla. Paste it in the form only, not in this file.
 
 ## Account and distribution
 
@@ -131,5 +129,5 @@ You can add the shared test Doc link here too, as for Mozilla. Paste it in the f
 - [x] Tested in real Chrome (Canary): Google Docs, Overleaf, and a self-hosted server (sharelatex.tum.de), 2026-12-18.
 - [ ] `npm test && npm run build:chrome`; optionally `SPARKLES_EXT_DIR=web-ext-artifacts/chrome npm run test:e2e`.
 - [ ] Upload `web-ext-artifacts/sparkles-chrome-<version>.zip`.
-- [ ] Fill in the tabs above. Add the test Doc link in the test instructions.
+- [ ] Fill in the tabs above. Replace `<TEST DOC LINK>` in the test instructions (500-character limit).
 - [ ] After approval: add the Chrome Web Store link to the README next to the Firefox button.
