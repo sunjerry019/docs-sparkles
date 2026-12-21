@@ -13,6 +13,7 @@ Do the steps in order: each one gates the next. Commit at each step boundary.
 ## Steps
 
 ### 1. Smoke test as a temporary extension (gates everything)
+`npm run build:safari` makes a clean folder to load: `web-ext-artifacts/safari/`.
 Free, no Xcode; this Mac has Safari 27.2.
 - Safari → Settings → Advanced → "Show features for web developers". Then Settings → Developer → Add Temporary Extension… and choose the repo folder.
 - Check:
@@ -26,12 +27,16 @@ Free, no Xcode; this Mac has Safari 27.2.
 - Write the results into this plan. If Docs or Overleaf doesn't work in Safari at all, stop here.
 
 ### 2. Fix the "not found" check in `src/sites.js`
+**Done 2026-12-21 (0.1.2):** instead of adding Safari's wording to the pattern, a failed unregister now checks `getRegisteredContentScripts()` and only throws if the script is still there. `tests/e2e.js` removes a site from two syncs at once. Passes in Chrome (which passed before too); untested in Safari and Firefox.
+
 - [src/sites.js:99-102](../../src/sites.js#L99-L102) tolerates a "not found" error when two contexts unregister the same script at once.
 - WebKit's message is `no script with ID '…'`, which the current pattern does not match. Seen in WebKit's `main` branch source, not yet in Safari itself.
 - Add `no script with id` to the pattern. Retest removing a custom server in Safari, Firefox and Chrome.
 - Optional: add `"safari": { "strict_min_version": "18.4" }` to `browser_specific_settings` if a packaged Safari build is ever made.
 
 ### 3. Userscript route (recommended free route)
+**Built 2026-12-21, ahead of step 1, not yet tried in Safari:** `npm run build:userscript`, and `npm run test:userscript` runs it on the fake pages in Playwright WebKit and Chromium (all pass). `@inject-into content`; the bundle shadows `globalThis`, so a userscript manager's API is never used as storage. Left: the checks below in real Safari with Userscripts, then the README section.
+
 [Userscripts](https://github.com/quoid/userscripts) is an open-source (GPL-3.0) Safari extension, free on the App Store, that runs user-supplied scripts.
 - Status 19 December 2026: app 1.8.6 from January 2026, commits this month, about 5,000 stars.
 - It runs on macOS 12+ with Safari 14.1+, and on iOS/iPadOS 15.1+.

@@ -68,9 +68,19 @@ src/content.js  ← SPK.settings.load() / onChange()
 
 `npm run test:e2e` exercises the unpacked extension in headless Chromium against a **fake** Docs page and a real CodeMirror 6 editor. Real Google Docs, Overleaf and a self-hosted Overleaf server were checked by hand in Chrome Canary on 2026-12-18.
 
-**Chrome Web Store package:** `npm run build:chrome` ([scripts/build-chrome.js](../scripts/build-chrome.js)) copies the runtime files to `web-ext-artifacts/chrome/` with a Chrome-only manifest (no `browser_specific_settings`, and `background` reduced to `service_worker`), then zips it as `web-ext-artifacts/sparkles-chrome-<version>.zip`. Load `web-ext-artifacts/chrome/` with **Load unpacked** to check the exact upload, or run the end-to-end tests against it with `SPARKLES_EXT_DIR=web-ext-artifacts/chrome npm run test:e2e`. If you add a new top-level folder the extension needs at runtime, add it to `INCLUDE` in that script. The store texts are in [chrome-web-store.md](chrome-web-store.md).
+**Chrome Web Store package:** `npm run build:chrome` ([scripts/build-chrome.js](../scripts/build-chrome.js)) copies the runtime files to `web-ext-artifacts/chrome/` with a Chrome-only manifest (no `browser_specific_settings`, and `background` reduced to `service_worker`), then zips it as `web-ext-artifacts/sparkles-chrome-<version>.zip`. Load `web-ext-artifacts/chrome/` with **Load unpacked** to check the exact upload, or run the end-to-end tests against it with `SPARKLES_EXT_DIR=web-ext-artifacts/chrome npm run test:e2e`. If you add a new top-level folder the extension needs at runtime, add it to `INCLUDE` in [scripts/stage.js](../scripts/stage.js), which all the build scripts share. The store texts are in [chrome-web-store.md](chrome-web-store.md).
 
 `manifest.json` lists both `background.scripts` (used by Firefox) and `background.service_worker` (used by Chrome). Each browser ignores the other's key; `background.js` loads `sites.js` with `importScripts` when it runs as a service worker.
+
+## Safari
+
+Not released yet; the plan is in [.agent/plans/safari-distribution.md](../.agent/plans/safari-distribution.md). Two builds exist for testing:
+
+- **Temporary extension:** `npm run build:safari` ([scripts/build-safari.js](../scripts/build-safari.js)) copies the runtime files, with the manifest unchanged, to `web-ext-artifacts/safari/`. In Safari: Settings → Advanced → "Show features for web developers", then Settings → Developer → **Add Temporary Extension…** and choose that folder. Safari removes it after 24 hours or when it quits, so this is for testing only. Safari runs `background.scripts` and doesn't grant `host_permissions` by itself: allow Google Docs and Overleaf from the toolbar button.
+- **Userscript:** `npm run build:userscript` ([scripts/build-userscript.js](../scripts/build-userscript.js)) writes `web-ext-artifacts/sparkles.user.js`, for the free [Userscripts](https://github.com/quoid/userscripts) Safari extension or any other userscript manager. It is the content scripts in manifest order, in one file, using `@inject-into content`. It has no settings page or popup and always uses the default settings. The build:
+  - fails if the two `content_scripts` entries in the manifest differ in more than their adapter file, so the userscript can't drift from the extension
+  - wraps everything in a function with its own `globalThis` object, so the userscript manager's extension API is never used as Sparkles' storage; it fails if the code starts using anything else through `globalThis` or the extension API by its bare name
+  - adds `@match` lines for Google Docs and overleaf.com; a custom Overleaf server is one more `@match` line, added by hand
 
 ## Tests and lint
 
@@ -78,6 +88,7 @@ src/content.js  ← SPK.settings.load() / onChange()
 npm install                 # once: web-ext, Playwright, CodeMirror + esbuild (dev tooling only)
 npm test                    # tests/smoke.js: engine + effects + settings, in Node
 npm run test:e2e            # tests/e2e.js: the real extension in headless Chromium
+npm run test:userscript     # tests/userscript.js: the userscript in WebKit and Chromium
 npm run lint                # Mozilla's add-on linter
 ```
 
@@ -98,6 +109,8 @@ npm run lint                # Mozilla's add-on linter
 - switching off in the popup stops a Docs tab live
 
 It takes about a minute, mostly waiting out cooldowns.
+
+`test:userscript` builds the userscript and injects it into the same fake Docs and Overleaf pages ([tests/fixtures.js](../tests/fixtures.js)) in Playwright's WebKit, Safari's engine, and in Chromium. It needs `npx playwright install webkit` once. It checks that typing and Enter work on both sites, a compile celebrates, and a fake userscript-manager API is left alone. It runs the script in the page, not in a userscript manager's content scope, and is not a Safari test.
 
 Lint should show 0 errors and **1 expected warning**: `BACKGROUND_SERVICE_WORKER_IGNORED`, because Firefox ignores the Chrome-only `background.service_worker` key. Mozilla's linter requires `data_collection_permissions` (set to `"none"`), which needs Firefox 140 on desktop and 142 on Android. That's why `strict_min_version` is `140.0` and `gecko_android.strict_min_version` is `142.0`.
 
