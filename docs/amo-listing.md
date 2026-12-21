@@ -66,12 +66,13 @@ Sparkles is not made by or affiliated with Google or Overleaf. It depends on how
 Open source under the MIT licence: [github.com/sunjerry019/docs-sparkles](https://github.com/sunjerry019/docs-sparkles)
 ```
 
-## Release notes (version 0.1.1, not uploaded yet)
+## Release notes (version 0.1.2, not uploaded yet)
 
-Add to this list until the next upload.
+Add to this list until the next upload. Firefox skips 0.1.1, which only went to the Chrome Web Store.
 
 ```
 Clearer wording for the "Rare jackpot" setting.
+Removing your own Overleaf server no longer risks a false error in some browsers.
 ```
 
 ## Release notes (version 0.1.0)

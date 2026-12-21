@@ -92,13 +92,17 @@
     const have = (await api.scripting.getRegisteredContentScripts()).filter((s) => s.id.startsWith(ID_PREFIX));
     const wantIds = new Set(want.map(idFor));
     const drop = have.filter((s) => fresh || !wantIds.has(s.id)).map((s) => s.id);
-    // One at a time, tolerating "not found": the settings page and the background script
-    // can both sync after the same change.
+    // One at a time, tolerating "already gone": the settings page and the background script
+    // can both sync after the same change. Browsers word that error differently (Safari:
+    // "no script with ID ..."), so check whether the script is still registered instead of
+    // matching the message.
     for (const id of drop) {
       try {
         await api.scripting.unregisterContentScripts({ ids: [id] });
       } catch (err) {
-        if (!/not.?found|nonexistent|does not exist|no.*registered/i.test(String(err && err.message))) throw err;
+        // No id filter here: asking for an id that doesn't exist may itself throw.
+        const now = await api.scripting.getRegisteredContentScripts();
+        if (now.some((s) => s.id === id)) throw err;
       }
     }
     const kept = new Set(have.map((s) => s.id).filter((id) => !drop.includes(id)));
