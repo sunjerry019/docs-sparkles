@@ -127,7 +127,7 @@ Self-hosted Overleaf: options page > "Your own Overleaf server" > add an address
 ## Before uploading
 
 - [x] Tested in real Chrome (Canary): Google Docs, Overleaf, and a self-hosted server (sharelatex.tum.de), 2026-12-18.
-- [ ] `npm test && npm run build:chrome`; optionally `SPARKLES_EXT_DIR=web-ext-artifacts/chrome npm run test:e2e`.
-- [ ] Upload `web-ext-artifacts/sparkles-chrome-<version>.zip`.
-- [ ] Fill in the tabs above. Replace `<TEST DOC LINK>` in the test instructions (500-character limit).
+- [x] `npm test && npm run build:chrome`; optionally `SPARKLES_EXT_DIR=web-ext-artifacts/chrome npm run test:e2e`.
+- [x] Upload `web-ext-artifacts/sparkles-chrome-<version>.zip`. Submitted 0.1.1 for review on 2026-12-21.
+- [x] Fill in the tabs above. Replace `<TEST DOC LINK>` in the test instructions (500-character limit).
 - [ ] After approval: add the Chrome Web Store link to the README next to the Firefox button.

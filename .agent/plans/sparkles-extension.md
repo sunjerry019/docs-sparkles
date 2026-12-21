@@ -112,6 +112,7 @@ Decision (2026-12-14): publish **listed on addons.mozilla.org (AMO)**, source on
 
 Decision (2026-12-15): also publish on the **Chrome Web Store** (the one-time US$5 developer fee is fine), after the AMO release has settled: test in real Chrome first (Docs, Overleaf, Cmd+S, a custom server), add `npm run build:chrome` with a Chrome-only manifest, fill in the store's permission justifications and privacy form, and make a 440×280 promo tile.
   - 2026-12-18: tested in Chrome Canary on Google Docs, Overleaf and sharelatex.tum.de (all work). `npm run build:chrome`, store texts and the promo tile are in `docs/chrome-web-store.md`. Left: register (US$5) and upload.
+  - 2026-12-21: registered and submitted 0.1.1 to the Chrome Web Store; waiting for review. After approval: add a Chrome Web Store button to the README next to the Firefox one.
 
 Before the first AMO upload:
 - [x] **Permanent `gecko.id`:** `{f959c2e3-6041-4280-ac40-1c5a39f64235}` (a UUID, so it isn't tied to a username). Fixed from the first upload on; never change it.
