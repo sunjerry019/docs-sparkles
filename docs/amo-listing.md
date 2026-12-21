@@ -72,8 +72,11 @@ Add to this list until the next upload. Firefox skips 0.1.1, which only went to 
 
 ```
 Clearer wording for the "Rare jackpot" setting.
-Removing your own Overleaf server no longer risks a false error in some browsers.
+Adding or removing your own Overleaf server no longer risks a false error in some browsers.
+Sharper toolbar icon on high-resolution screens.
 ```
+
+The GitHub release workflow (`.github/workflows/release.yml`) copies the block above into the release notes, so keep the heading in the form `## Release notes (version X.Y.Z…`.
 
 ## Release notes (version 0.1.0)
 

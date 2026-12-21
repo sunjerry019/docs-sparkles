@@ -36,6 +36,9 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), "sparkles-e2e-"));
   const ctx = await chromium.launchPersistentContext(profile, {
     executablePath: process.env.SPARKLES_CHROME || undefined,
+    // Without a Chrome of its own, use Playwright's full Chromium: its default headless
+    // shell can't load extensions.
+    channel: process.env.SPARKLES_CHROME ? undefined : "chromium",
     headless: true,
     viewport: { width: 900, height: 1000 },
     args: [`--disable-extensions-except=${EXT}`, `--load-extension=${EXT}`],

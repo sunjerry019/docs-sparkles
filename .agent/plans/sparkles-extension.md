@@ -161,6 +161,17 @@ Those run VS Code's editor (Monaco) in the browser. Keys go to a hidden `textare
 Firefox and Chrome (which also covers Edge, Brave and other Chromium browsers) are enough. A Safari version that stays installed for other people needs the Apple Developer Program (US$99/year); the free route is a temporary extension that Safari removes after 24 hours or on quit. Details, and the small code changes it would need: [safari-distribution.md](../research/safari-distribution.md).
 **Changed 2026-12-19:** planned after all, free routes first (a userscript, then self-build instructions), with paying for Developer ID as a later decision. Plan: [safari-distribution.md](safari-distribution.md).
 
+### GitHub releases and automated store uploads (2026-12-21)
+**Now:** `.github/workflows/release.yml`, started by hand (Actions → Release → Run workflow). It reads the version from `manifest.json`, stops if that release exists, runs the tests and lint, builds `sparkles.user.js`, the Chrome zip and the (unsigned) Firefox zip, and creates a **draft** release `v<version>` with notes from `docs/amo-listing.md`. The user checks the draft and publishes it. Uses only the built-in `GITHUB_TOKEN`. The userscript's install link and `@updateURL` point at `releases/latest/download/sparkles.user.js`, so every release must carry it.
+
+**Later, optional: send each version to the stores from the same workflow.** Check the current docs before building either; the details below are from memory, not re-read.
+- **Mozilla Add-ons:** `web-ext sign --channel listed --api-key … --api-secret …` uploads a version for review on the existing listing (the add-on ID in the manifest ties it to it). Needs API credentials from AMO's developer hub, stored as GitHub secrets (`AMO_JWT_ISSUER`, `AMO_JWT_SECRET`). Points to settle:
+  - release notes and reviewer notes: web-ext can send metadata with the upload (`--amo-metadata` JSON); otherwise add them on AMO by hand
+  - source code: not needed while the code stays unminified (the userscript and Chrome builds are not uploaded to AMO)
+  - the signed `.xpi` only exists after approval, so it can't go into the same release run; link to AMO instead
+- **Chrome Web Store:** has an API to upload a new zip and submit it for review. Authentication is a Google Cloud OAuth client plus a refresh token, or a service account added to the developer account in newer versions of the API. Secrets for the client ID/secret/refresh token (or the service-account key) and the extension's item ID. Only one version can be in review at a time, so the step should fail clearly if one is pending. Community actions exist that wrap it; prefer calling the API directly or a well-maintained one.
+- Both store steps should run only after the draft release is checked, e.g. a second, separate workflow or a checkbox input on the release workflow, so a mistake isn't sent to two stores at once.
+
 ### Desktop VS Code (separate project, later)
 - Browser extensions don't run in desktop VS Code, and its API doesn't let an extension draw over the editor.
 - The only overlay route is text decorations at a document position, refreshed on a timer with animated images as backgrounds. "Power Mode" works this way; it's possible but hacky.

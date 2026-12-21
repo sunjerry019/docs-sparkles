@@ -1,0 +1,85 @@
+# Creates a draft GitHub release for the version in manifest.json, with the userscript,
+# the Chrome zip and the unsigned Firefox zip attached.
+#
+# Start it by hand: Actions → Release → Run workflow. Then check the draft under
+# Releases and click Publish. Nothing is published or sent to a store by this workflow.
+# Before running: bump "version" in manifest.json and add a
+# "## Release notes (version X.Y.Z…" section to docs/amo-listing.md.
+name: Release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write # create the draft release
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: lts/*
+          cache: npm
+
+      - name: Read the version
+        id: version
+        run: |
+          version=$(node -p 'require("./manifest.json").version')
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "Version $version"
+
+      - name: Stop if this release already exists
+        run: |
+          if gh release view "v${{ steps.version.outputs.version }}" >/dev/null 2>&1; then
+            echo "::error::Release v${{ steps.version.outputs.version }} already exists (maybe as a draft). Bump the version in manifest.json, or delete that release first."
+            exit 1
+          fi
+
+      - name: Check the release notes exist
+        run: node scripts/release-notes.js > "$RUNNER_TEMP/notes.md"
+
+      - name: Install
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium webkit
+
+      - name: Test
+        run: |
+          npm test
+          npm run test:e2e
+          npm run test:userscript
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Build
+        run: |
+          v="${{ steps.version.outputs.version }}"
+          npm run build
+          npm run build:chrome
+          npm run build:userscript
+          mkdir -p release
+          cp web-ext-artifacts/sparkles.user.js release/
+          cp "web-ext-artifacts/sparkles-chrome-$v.zip" release/
+          cp "web-ext-artifacts/sparkles_typing_confetti-$v.zip" "release/sparkles-firefox-$v-unsigned.zip"
+          ls -l release
+
+      - name: Create the draft release
+        run: |
+          v="${{ steps.version.outputs.version }}"
+          gh release create "v$v" release/* \
+            --draft \
+            --target "$GITHUB_SHA" \
+            --title "Sparkles $v" \
+            --notes-file "$RUNNER_TEMP/notes.md"
+          echo "Draft release v$v created. Check it under Releases, then click Publish." >> "$GITHUB_STEP_SUMMARY"

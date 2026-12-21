@@ -85,6 +85,17 @@ Not released yet; the plan is in [.agent/plans/safari-distribution.md](../.agent
 
   `npm run build:userscript -- --debug` writes `sparkles.debug.user.js` instead. It hands Sparkles a stub storage with `debug: true`, so it logs its decisions (never the typed text), and first logs whether `browser`, `chrome` and `GM` are visible in the userscript manager's scope.
 
+## Releasing on GitHub
+
+[.github/workflows/release.yml](../.github/workflows/release.yml) makes a **draft** release; it publishes nothing and sends nothing to a store.
+
+1. Bump `version` in `manifest.json`, and make sure [amo-listing.md](amo-listing.md) has a `## Release notes (version X.Y.Z…` section with the notes in a code block. [scripts/release-notes.js](../scripts/release-notes.js) turns it into the release text, with install links; run `node scripts/release-notes.js` to preview it.
+2. Push, then on GitHub: **Actions → Release → Run workflow**.
+3. It stops if release `vX.Y.Z` already exists (drafts included), runs all tests and the linter, and attaches `sparkles.user.js`, `sparkles-chrome-X.Y.Z.zip` and `sparkles-firefox-X.Y.Z-unsigned.zip`.
+4. Check the draft under **Releases**, edit the text if needed (e.g. once the Chrome Web Store listing exists), and click **Publish**. Publishing creates the tag.
+
+Every release must carry `sparkles.user.js`: the README and the userscript's `@updateURL` point at `releases/latest/download/sparkles.user.js`. Uploading to Mozilla Add-ons and the Chrome Web Store stays manual for now.
+
 ## Tests and lint
 
 ```
@@ -95,7 +106,7 @@ npm run test:userscript     # tests/userscript.js: the userscript in WebKit and 
 npm run lint                # Mozilla's add-on linter
 ```
 
-`test:e2e` needs a Chromium: run `npx playwright install chromium` once, or point `SPARKLES_CHROME` at any Chrome or Chromium binary. It checks:
+`test:e2e` needs a Chromium: run `npx playwright install chromium` once (it then uses Playwright's full Chromium, since the default headless shell can't load extensions), or point `SPARKLES_CHROME` at any Chrome or Chromium binary. It checks:
 
 - the settings page and popup render and save
 - only overrides are stored, and settings survive a reload and a reset
