@@ -47,6 +47,16 @@ A Chrome Web Store listing is on its way. Until then, you can install it from so
 
 Chrome may show a warning about `browser_specific_settings`. That entry is for Firefox and can be ignored (`npm run build:chrome` makes a copy without it). It works in Chrome on Google Docs, Overleaf and self-hosted Overleaf; other Chromium browsers such as Edge and Brave should work the same way but haven't been tried.
 
+### Safari (userscript)
+
+In Safari, Sparkles runs as a userscript in the free [Userscripts](https://apps.apple.com/app/userscripts/id1463298887) app:
+
+1. Install **Userscripts** from the App Store, open it once, and turn it on in Safari → Settings → Extensions.
+2. Open [sparkles.user.js](https://github.com/sunjerry019/docs-sparkles/releases/latest/download/sparkles.user.js) in Safari, click the Userscripts button in the toolbar and choose **Install**. You can also save the file into the app's scripts folder.
+3. On Google Docs and Overleaf, allow Userscripts on the site when Safari asks (click its toolbar button if nothing happens).
+
+The userscript version has no toolbar popup or settings page: it always uses the default settings. For your own Overleaf server, open the script in the Userscripts app and copy the `@match` line for `www.overleaf.com`, putting your server's address in its place. It works in Safari on macOS; iPhone and iPad haven't been tried.
+
 ## Settings
 
 Click the Sparkles icon in the toolbar to switch it on or off and change the amount of sparkles. **All settings…** opens the full settings page, where you can:

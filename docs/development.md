@@ -81,6 +81,7 @@ Not released yet; the plan is in [.agent/plans/safari-distribution.md](../.agent
   - fails if the two `content_scripts` entries in the manifest differ in more than their adapter file, so the userscript can't drift from the extension
   - wraps everything in a function with its own `globalThis` object, so the userscript manager's extension API is never used as Sparkles' storage; it fails if the code starts using anything else through `globalThis` or the extension API by its bare name
   - adds `@match` lines for Google Docs and overleaf.com; a custom Overleaf server is one more `@match` line, added by hand
+  - sets `@updateURL`/`@downloadURL` to `releases/latest/download/sparkles.user.js` on GitHub, so attach `sparkles.user.js` to every GitHub release (the README links there too)
 
   `npm run build:userscript -- --debug` writes `sparkles.debug.user.js` instead. It hands Sparkles a stub storage with `debug: true`, so it logs its decisions (never the typed text), and first logs whether `browser`, `chrome` and `GM` are visible in the userscript manager's scope.
 

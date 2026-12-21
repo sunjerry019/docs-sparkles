@@ -14,6 +14,7 @@ const path = require("path");
 const { ROOT, OUT, readManifest } = require("./stage");
 
 const DEBUG = process.argv.includes("--debug");
+const RELEASE_URL = "https://github.com/sunjerry019/docs-sparkles/releases/latest/download/sparkles.user.js";
 const manifest = readManifest();
 const entries = manifest.content_scripts;
 
@@ -48,6 +49,8 @@ const header = [
   `// @namespace    https://github.com/sunjerry019/docs-sparkles`,
   `// @version      ${manifest.version}`,
   `// @description  ${manifest.description}`,
+  // The newest GitHub release's copy, so Userscripts can update it.
+  ...(DEBUG ? [] : [`// @updateURL    ${RELEASE_URL}`, `// @downloadURL  ${RELEASE_URL}`]),
   ...matches.map((m) => `// @match        ${m}`),
   "// @run-at       document-idle",
   "// @inject-into  content",
