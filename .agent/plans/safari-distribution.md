@@ -14,6 +14,13 @@ Do the steps in order: each one gates the next. Commit at each step boundary.
 
 ### 1. Smoke test as a temporary extension (gates everything)
 `npm run build:safari` makes a clean folder to load: `web-ext-artifacts/safari/`.
+**Done 2026-12-21, Safari 27.2 (temporary extension, logs in `logs/2026-12-21_*_Safari.txt`):** loads fine.
+- Google Docs: typing, Enter, wraps and streaks all work, so the hidden iframe and WebKit's Docs quirks are no problem.
+- Overleaf: typing, Enter tiers, and the compile celebration (Cmd+S) work.
+- Site access: Docs and Overleaf each prompt with "Allow for One Day" or "Always Allow on This Website" (chose always).
+- sharelatex.tum.de: adding it prompts the same way (chose one day); it works.
+- One-day expiry: not testable this way, since the temporary extension itself is removed after 24 hours or on quit, so it can't outlive the grant. Only matters for a packaged app (steps 4-5); retest there.
+- The toolbar icon was blurry: the manifest only had 16 and 32 px. Added 19 and 38 px PNGs (all browsers), and `build:safari` uses `icons/sparkles.svg` as the toolbar icon. Recheck.
 Free, no Xcode; this Mac has Safari 27.2.
 - Safari → Settings → Advanced → "Show features for web developers". Then Settings → Developer → Add Temporary Extension… and choose the repo folder.
 - Check:

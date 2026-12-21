@@ -1,10 +1,11 @@
-// Renders icons/sparkles.svg to the PNG sizes the manifest uses (16, 32, 48, 96, 128).
+// Renders icons/sparkles.svg to the PNG sizes the manifest uses (16, 19, 32, 38, 48, 96, 128;
+// 19 and 38 are Safari's toolbar sizes).
 //   node docs/asset-generators/icons.js [--out DIR]
 const fs = require("fs");
 const path = require("path");
 const { ROOT, launch, outDir } = require("./common");
 
-const SIZES = [16, 32, 48, 96, 128];
+const SIZES = [16, 19, 32, 38, 48, 96, 128];
 
 (async () => {
   const out = outDir("icons");

@@ -20,7 +20,7 @@ function stage(dir, manifest) {
   fs.writeFileSync(path.join(dir, "manifest.json"), JSON.stringify(manifest, null, 2) + "\n");
   const referenced = [
     ...Object.values(manifest.icons),
-    ...Object.values(manifest.action.default_icon),
+    ...[].concat(typeof manifest.action.default_icon === "string" ? manifest.action.default_icon : Object.values(manifest.action.default_icon)),
     manifest.action.default_popup,
     manifest.options_ui.page,
     ...(manifest.background.scripts || []),
