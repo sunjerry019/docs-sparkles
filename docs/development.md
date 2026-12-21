@@ -82,6 +82,8 @@ Not released yet; the plan is in [.agent/plans/safari-distribution.md](../.agent
   - wraps everything in a function with its own `globalThis` object, so the userscript manager's extension API is never used as Sparkles' storage; it fails if the code starts using anything else through `globalThis` or the extension API by its bare name
   - adds `@match` lines for Google Docs and overleaf.com; a custom Overleaf server is one more `@match` line, added by hand
 
+  `npm run build:userscript -- --debug` writes `sparkles.debug.user.js` instead. It hands Sparkles a stub storage with `debug: true`, so it logs its decisions (never the typed text), and first logs whether `browser`, `chrome` and `GM` are visible in the userscript manager's scope.
+
 ## Tests and lint
 
 ```
@@ -98,6 +100,7 @@ npm run lint                # Mozilla's add-on linter
 - only overrides are stored, and settings survive a reload and a reset
 - on a fake Docs page served by request routing (no Google login needed), the content scripts attach, typing creates the overlay, and Enter celebrates
 - the background worker runs; a custom Overleaf server gets a registered content script, and removing it unregisters it (the browser's permission prompt itself can't be clicked from a test)
+- adding or removing a site copes with errors the way Safari words them: with faked errors, it carries on when the script was removed or added anyway, and reports the error when it wasn't
 - on a real CodeMirror 6 editor (bundled from `node_modules` with esbuild and served at an overleaf.com project URL):
   - the caret comes from the drawn cursor
   - Enter after text celebrates; Enter on an empty line doesn't; a soft wrap celebrates (small)
@@ -110,7 +113,7 @@ npm run lint                # Mozilla's add-on linter
 
 It takes about a minute, mostly waiting out cooldowns.
 
-`test:userscript` builds the userscript and injects it into the same fake Docs and Overleaf pages ([tests/fixtures.js](../tests/fixtures.js)) in Playwright's WebKit, Safari's engine, and in Chromium. It needs `npx playwright install webkit` once. It checks that typing and Enter work on both sites, a compile celebrates, and a fake userscript-manager API is left alone. It runs the script in the page, not in a userscript manager's content scope, and is not a Safari test.
+`test:userscript` builds the userscript and injects it into the same fake Docs and Overleaf pages ([tests/fixtures.js](../tests/fixtures.js)) in Playwright's WebKit, Safari's engine, and in Chromium. It needs `npx playwright install webkit` once, and Chromium as for `test:e2e` (`npx playwright install chromium` or `SPARKLES_CHROME`). It checks that typing and Enter work on both sites, a compile celebrates, and a fake userscript-manager API is left alone. It runs the script in the page, not in a userscript manager's content scope, and is not a Safari test.
 
 Lint should show 0 errors and **1 expected warning**: `BACKGROUND_SERVICE_WORKER_IGNORED`, because Firefox ignores the Chrome-only `background.service_worker` key. Mozilla's linter requires `data_collection_permissions` (set to `"none"`), which needs Firefox 140 on desktop and 142 on Android. That's why `strict_min_version` is `140.0` and `gecko_android.strict_min_version` is `142.0`.
 

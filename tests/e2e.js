@@ -100,6 +100,38 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
       return { errors: results.filter((r) => r.status === "rejected").map((r) => String(r.reason)), left: (await chrome.scripting.getRegisteredContentScripts()).length };
     });
     check(raced.errors.length === 0 && raced.left === 0, `removing a site twice at once shows no error: ${JSON.stringify(raced)}`);
+    // Chrome's own wording never reaches the "already gone / already there" checks above, so
+    // fake the errors: one where the call did its job anyway (fine), one where it didn't (error).
+    const faked = await opt.evaluate(async () => {
+      const s = chrome.scripting;
+      const real = { unregister: s.unregisterContentScripts, register: s.registerContentScripts };
+      const site = ["https://sharelatex.example.org/*"];
+      const outcome = (p) => p.then(() => "ok", (e) => "error: " + e.message);
+      const out = {};
+      try {
+        await SPK.sites.sync({ origins: site });
+        s.unregisterContentScripts = async (f) => { await real.unregister.call(s, f); throw new Error("no script with ID 'x'"); };
+        out.goneAnyway = await outcome(SPK.sites.sync({ origins: [] }));
+        await SPK.sites.sync({ origins: site });
+        s.unregisterContentScripts = async () => { throw new Error("no script with ID 'x'"); };
+        out.stillThere = await outcome(SPK.sites.sync({ origins: [] }));
+        s.unregisterContentScripts = real.unregister;
+        await SPK.sites.sync({ origins: [] });
+        s.registerContentScripts = async (l) => { await real.register.call(s, l); throw new Error("script already exists"); };
+        out.addedAnyway = await outcome(SPK.sites.sync({ origins: site }));
+        s.registerContentScripts = real.register;
+        await SPK.sites.sync({ origins: [] });
+        s.registerContentScripts = async () => { throw new Error("some other failure"); };
+        out.notAdded = await outcome(SPK.sites.sync({ origins: site }));
+      } finally {
+        s.unregisterContentScripts = real.unregister;
+        s.registerContentScripts = real.register;
+        await SPK.sites.sync({ origins: [] });
+      }
+      return out;
+    });
+    check(faked.goneAnyway === "ok" && faked.addedAnyway === "ok", `an error is ignored when the script is gone or added anyway: ${JSON.stringify(faked)}`);
+    check(faked.stillThere.startsWith("error") && faked.notAdded.startsWith("error"), `an error is reported when the script wasn't removed or added: ${JSON.stringify(faked)}`);
     await opt.fill("#siteInput", "docs.google.com");
     await opt.click("#siteAdd");
     check((await opt.textContent("#siteMsg")).includes("already works"), "adding a built-in site explains it already works");

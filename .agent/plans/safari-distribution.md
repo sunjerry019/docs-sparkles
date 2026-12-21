@@ -27,7 +27,7 @@ Free, no Xcode; this Mac has Safari 27.2.
 - Write the results into this plan. If Docs or Overleaf doesn't work in Safari at all, stop here.
 
 ### 2. Fix the "not found" check in `src/sites.js`
-**Done 2026-12-21 (0.1.2):** instead of adding Safari's wording to the pattern, a failed unregister now checks `getRegisteredContentScripts()` and only throws if the script is still there. `tests/e2e.js` removes a site from two syncs at once. Passes in Chrome (which passed before too); untested in Safari and Firefox.
+**Done 2026-12-21 (0.1.2):** instead of adding Safari's wording to the pattern, a failed unregister now checks `getRegisteredContentScripts()` and only throws if the script is still there; a failed register likewise only throws if the script isn't there. `tests/e2e.js` fakes both errors (the old code fails it with Safari's wording) and removes a site from two syncs at once. Untested in real Safari.
 
 - [src/sites.js:99-102](../../src/sites.js#L99-L102) tolerates a "not found" error when two contexts unregister the same script at once.
 - WebKit's message is `no script with ID '…'`, which the current pattern does not match. Seen in WebKit's `main` branch source, not yet in Safari itself.
@@ -35,7 +35,9 @@ Free, no Xcode; this Mac has Safari 27.2.
 - Optional: add `"safari": { "strict_min_version": "18.4" }` to `browser_specific_settings` if a packaged Safari build is ever made.
 
 ### 3. Userscript route (recommended free route)
-**Built 2026-12-21, ahead of step 1, not yet tried in Safari:** `npm run build:userscript`, and `npm run test:userscript` runs it on the fake pages in Playwright WebKit and Chromium (all pass). `@inject-into content`; the bundle shadows `globalThis`, so a userscript manager's API is never used as storage. Left: the checks below in real Safari with Userscripts, then the README section.
+**Built 2026-12-21, ahead of step 1, not yet tried in Safari:** `npm run build:userscript`, and `npm run test:userscript` runs it on the fake pages in Playwright WebKit and Chromium (all pass). `@inject-into content`; the bundle shadows `globalThis`, so a userscript manager's API is never used as storage. `npm run build:userscript -- --debug` makes `sparkles.debug.user.js`, which logs `typeof browser/chrome/GM` and every decision. Left: the checks below in real Safari with Userscripts, then the README section.
+- Userscripts README (read 2026-12-21): supports `@match`, `@run-at document-idle`, `@inject-into auto|content|page` (default auto), `@noframes`, `@grant none` (the default). GM APIs only with `content` and `@grant`. `@version` only matters with `@updateURL` (could point at a GitHub release later). No `@homepageURL`. Install: open a URL ending in `.user.js` and use the popup, or New Javascript in the app, or drop the file into the scripts folder.
+- Playwright WebKit applies Google Docs quirks (`InputMethodMustUseCompositionEvents`, `InputMethodUsesCorrectKeyEventOrder`, ...). Real Safari likely does too, so check typing in Docs carefully.
 
 [Userscripts](https://github.com/quoid/userscripts) is an open-source (GPL-3.0) Safari extension, free on the App Store, that runs user-supplied scripts.
 - Status 19 December 2026: app 1.8.6 from January 2026, commits this month, about 5,000 stars.

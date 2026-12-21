@@ -111,8 +111,10 @@
       try {
         await api.scripting.registerContentScripts([script]);
       } catch (err) {
-        // Another context may have registered it a moment earlier.
-        if (!/duplicate|already/i.test(String(err && err.message))) throw err;
+        // Another context may have registered it a moment earlier. As above, check the
+        // state rather than the wording of the error.
+        const now = await api.scripting.getRegisteredContentScripts();
+        if (!now.some((s) => s.id === script.id)) throw err;
       }
     }
     return want;

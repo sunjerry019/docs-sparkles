@@ -2,6 +2,10 @@
 // (https://github.com/quoid/userscripts), and for any other userscript manager.
 //
 //   npm run build:userscript  ->  web-ext-artifacts/sparkles.user.js
+//   npm run build:userscript -- --debug  ->  web-ext-artifacts/sparkles.debug.user.js
+//
+// The --debug copy logs what it sees to the console (never the text you type), for
+// checking it in Safari: which APIs the userscript manager exposes, and every decision.
 //
 // It is the extension's content scripts, in manifest order, in one file. No settings page
 // or popup: it always uses the default settings. See .agent/plans/safari-distribution.md.
@@ -9,6 +13,7 @@ const fs = require("fs");
 const path = require("path");
 const { ROOT, OUT, readManifest } = require("./stage");
 
+const DEBUG = process.argv.includes("--debug");
 const manifest = readManifest();
 const entries = manifest.content_scripts;
 
@@ -39,32 +44,47 @@ for (const [f, src] of sources) {
 const matches = [...new Set(entries.flatMap((e) => e.matches))];
 const header = [
   "// ==UserScript==",
-  `// @name         Sparkles – typing confetti`,
+  `// @name         Sparkles – typing confetti${DEBUG ? " (debug)" : ""}`,
   `// @namespace    https://github.com/sunjerry019/docs-sparkles`,
   `// @version      ${manifest.version}`,
   `// @description  ${manifest.description}`,
-  `// @homepageURL  https://github.com/sunjerry019/docs-sparkles`,
   ...matches.map((m) => `// @match        ${m}`),
-  "// Your own Overleaf server: copy the overleaf.com @match line above and put your",
-  "// server's address in place of www.overleaf.com.",
   "// @run-at       document-idle",
   "// @inject-into  content",
   "// @noframes",
   "// @grant        none",
   "// ==/UserScript==",
 ];
+// Without storage, settings.js uses the defaults, where debug is off; this stub storage
+// hands it { debug: true } instead.
+const shadow = DEBUG
+  ? [
+      '  console.log("[sparkles] userscript scope:", { browser: typeof browser, chrome: typeof chrome, GM: typeof GM });',
+      "  const globalThis = {",
+      "    browser: {",
+      "      storage: {",
+      "        sync: { get: async () => ({ settings: { debug: true } }), set: async () => {}, remove: async () => {} },",
+      "        onChanged: { addListener() {} },",
+      "      },",
+      "    },",
+      "  };",
+    ]
+  : ["  const globalThis = {};"];
 const body = [
+  "",
+  "// Your own Overleaf server: copy the overleaf.com @match line above and put your",
+  "// server's address in place of www.overleaf.com.",
   "",
   "// Built from the Sparkles extension's content scripts by scripts/build-userscript.js.",
   "// Don't edit below this line: changes are lost when the script is rebuilt.",
   "(() => {",
   "  // Hides any extension API from Sparkles (see scripts/build-userscript.js).",
-  "  const globalThis = {};",
+  ...shadow,
   ...sources.map(([f, src]) => `\n// ---- ${f} ----\n${src.trimEnd()}`),
   "})();",
   "",
 ];
 fs.mkdirSync(OUT, { recursive: true });
-const out = path.join(OUT, "sparkles.user.js");
+const out = path.join(OUT, DEBUG ? "sparkles.debug.user.js" : "sparkles.user.js");
 fs.writeFileSync(out, header.join("\n") + "\n" + body.join("\n"));
 console.log(`Userscript: ${path.relative(ROOT, out)} (${files.length} files)`);
