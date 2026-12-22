@@ -32,11 +32,11 @@ ${lines.map((l) => `- ${l}`).join("\n")}
 ## Install
 
 - **Firefox:** [Mozilla Add-ons](https://addons.mozilla.org/firefox/addon/sparkles-typing-confetti/). Updates come from there; the version there may lag behind this release while Mozilla reviews it.
-- **Chrome, Edge, Brave:** the Chrome Web Store listing is on its way. Until then: unzip \`sparkles-chrome-${version}.zip\`, open \`chrome://extensions\`, turn on Developer mode and choose **Load unpacked**.
+- **Chrome, Edge, Brave:** [Chrome Web Store](https://chromewebstore.google.com/detail/iejeiagmjipbbkbjhibbkmbgepefmojf). Updates come from there; the version there may lag behind this release while Google reviews it.
 - **Safari:** install the free [Userscripts](https://apps.apple.com/app/userscripts/id1463298887) app, then open [\`sparkles.user.js\`](${repo}/releases/latest/download/sparkles.user.js) and install it from the Userscripts toolbar button. See the [README](${repo}#safari-userscript).
 
 ## Files
 
 - \`sparkles.user.js\`: the userscript (Safari via Userscripts, or any userscript manager).
-- \`sparkles-chrome-${version}.zip\`: the Chrome package, as uploaded to the Chrome Web Store.
+- \`sparkles-chrome-${version}.zip\`: the Chrome package, as uploaded to the Chrome Web Store. To load it by hand: unzip it, open \`chrome://extensions\`, turn on Developer mode and choose **Load unpacked**.
 - \`sparkles-firefox-${version}-unsigned.zip\`: the Firefox package as uploaded to Mozilla Add-ons. Not signed, so regular Firefox won't install it; use the Add-ons link above.`);

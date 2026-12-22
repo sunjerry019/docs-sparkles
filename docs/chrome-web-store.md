@@ -130,4 +130,4 @@ Self-hosted Overleaf: options page > "Your own Overleaf server" > add an address
 - [x] `npm test && npm run build:chrome`; optionally `SPARKLES_EXT_DIR=web-ext-artifacts/chrome npm run test:e2e`.
 - [x] Upload `web-ext-artifacts/sparkles-chrome-<version>.zip`. Submitted 0.1.1 for review on 2026-12-21.
 - [x] Fill in the tabs above. Replace `<TEST DOC LINK>` in the test instructions (500-character limit).
-- [ ] After approval: add the Chrome Web Store link to the README next to the Firefox button.
+- [x] After approval: add the Chrome Web Store link to the README next to the Firefox button. Published 2026-12-22: https://chromewebstore.google.com/detail/iejeiagmjipbbkbjhibbkmbgepefmojf (badge from Google's [branding guidelines](https://developer.chrome.com/docs/webstore/branding), medium PNG with border, in `docs/images/available-in-chrome-web-store.png`).

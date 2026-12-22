@@ -3,6 +3,7 @@
 *Sparkles – typing confetti*. An unofficial add-on, not made by or affiliated with Google or Overleaf.
 
 [<img src="docs/images/get-the-addon-firefox.svg" alt="Get the add-on for Firefox" height="60">](https://addons.mozilla.org/firefox/addon/sparkles-typing-confetti/)
+[<img src="docs/images/available-in-chrome-web-store.png" alt="Available in the Chrome Web Store" height="60">](https://chromewebstore.google.com/detail/iejeiagmjipbbkbjhibbkmbgepefmojf)
 
 A browser extension that adds a little joy to writing in Google Docs and Overleaf:
 
@@ -40,12 +41,16 @@ A temporary add-on is removed when Firefox restarts. To keep it installed in Fir
 
 ### Chrome
 
-A Chrome Web Store listing is on its way. Until then, you can install it from source:
+Install it from the [Chrome Web Store](https://chromewebstore.google.com/detail/iejeiagmjipbbkbjhibbkmbgepefmojf). It updates automatically. Then open a Google Doc or an Overleaf project and start typing. If nothing happens, click the puzzle-piece icon and allow Sparkles on that site.
+
+Other Chromium browsers such as Edge and Brave can install it from the Chrome Web Store too; they should work the same way but haven't been tried.
+
+#### From source
 
 1. Download or clone this repository.
 2. Go to `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and pick the repository folder.
 
-Chrome may show a warning about `browser_specific_settings`. That entry is for Firefox and can be ignored (`npm run build:chrome` makes a copy without it). It works in Chrome on Google Docs, Overleaf and self-hosted Overleaf; other Chromium browsers such as Edge and Brave should work the same way but haven't been tried.
+Chrome may show a warning about `browser_specific_settings`. That entry is for Firefox and can be ignored (`npm run build:chrome` makes a copy without it).
 
 ### Safari (userscript)
 
